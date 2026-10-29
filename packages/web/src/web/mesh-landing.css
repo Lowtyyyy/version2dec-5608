@@ -1,0 +1,198 @@
+.mesh-new-landing {
+  --paper: #f4f3ef;
+  background: var(--paper);
+  color: #171715;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  min-height: 100svh;
+  padding: 30px 5vw 24px;
+  display: flex;
+  flex-direction: column;
+}
+.heat-home-reveal:has(.mesh-new-landing) {
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+}
+.mesh-new-masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 12px;
+}
+.mesh-new-masthead > span:first-child {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -1px;
+}
+.mesh-new-masthead > span:last-child {
+  color: #65655e;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+.mesh-new-intro {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: end;
+  gap: 6vw;
+  padding: 36px 0 38px;
+  flex: 1;
+}
+.mesh-new-intro h1 {
+  font-size: clamp(76px, 9.1vw, 146px);
+  font-weight: 400;
+  line-height: 0.85;
+  letter-spacing: -0.065em;
+  margin: 0;
+}
+.mesh-new-intro h1 span {
+  color: #93968e;
+}
+.mesh-new-manifesto {
+  padding-bottom: 7px;
+  max-width: 540px;
+}
+.mesh-new-promise {
+  font-size: clamp(23px, 2.4vw, 36px);
+  line-height: 1.13;
+  letter-spacing: -0.035em;
+  margin: 0 0 38px;
+}
+.mesh-new-manifesto h2 {
+  font-size: clamp(13px, 1.2vw, 18px);
+  line-height: 1.55;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 10px;
+}
+.mesh-new-human {
+  color: #74766e;
+  font-size: 15px;
+  margin: 0;
+}
+.mesh-new-portals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6vw;
+  border-top: 1px solid #cdcec6;
+  padding: 25px 0 27px;
+}
+.mesh-new-portals section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.mesh-new-label {
+  font-size: 10px !important;
+  color: #74766e;
+  letter-spacing: 0.055em;
+  margin: 0 0 13px !important;
+}
+.mesh-new-portals h2 {
+  font-weight: 500;
+  font-size: clamp(16px, 1.5vw, 22px);
+  letter-spacing: -0.03em;
+  margin: 0 0 13px;
+}
+.mesh-new-portals p:not(.mesh-new-label) {
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 520px;
+  margin: 0 0 24px;
+}
+.mesh-new-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 520px;
+  margin-top: auto;
+  padding: 15px 22px;
+  border: 1px solid #171715;
+  border-radius: 100px;
+  font-size: 11px;
+  letter-spacing: 0.025em;
+  background: #171715;
+  color: #f4f3ef;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.mesh-new-cta-secondary {
+  background: transparent;
+  color: #171715;
+}
+.mesh-new-cta:hover {
+  background: #dedfd6;
+  color: #171715;
+}
+.mesh-new-cta:focus-visible {
+  outline: 2px solid #171715;
+  outline-offset: 4px;
+}
+.mesh-new-signoff {
+  border-top: 1px solid #cdcec6;
+  padding-top: 20px;
+  font-size: 10px;
+  color: #74766e;
+  letter-spacing: 0.035em;
+}
+@media (max-width: 800px) {
+  .mesh-new-landing {
+    padding: 24px 6vw 76px;
+  }
+  .mesh-new-masthead > span:first-child {
+    font-size: 18px;
+  }
+  .mesh-new-masthead > span:last-child {
+    font-size: 7px;
+    letter-spacing: 0;
+    text-align: right;
+  }
+  .mesh-new-intro {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 30px 0 25px;
+  }
+  .mesh-new-intro h1 {
+    font-size: clamp(70px, 17.2vw, 122px);
+  }
+  .mesh-new-promise {
+    font-size: 23px;
+    margin-bottom: 20px;
+  }
+  .mesh-new-manifesto h2 {
+    font-size: 12px;
+  }
+  .mesh-new-human {
+    font-size: 12px;
+  }
+  .mesh-new-portals {
+    grid-template-columns: 1fr;
+    gap: 23px;
+    padding: 23px 0;
+  }
+  .mesh-new-portals section + section {
+    padding-top: 23px;
+    border-top: 1px solid #cdcec6;
+  }
+  .mesh-new-label {
+    font-size: 8px !important;
+    margin-bottom: 10px !important;
+  }
+  .mesh-new-portals h2 {
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+  .mesh-new-portals p:not(.mesh-new-label) {
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .mesh-new-cta {
+    padding: 12px 18px;
+    font-size: 10px;
+  }
+  .mesh-new-signoff {
+    font-size: 8px;
+    line-height: 1.5;
+  }
+}

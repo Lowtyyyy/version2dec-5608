@@ -1,0 +1,121 @@
+@font-face {
+  font-family: "Mesh Newsreader";
+  src: url("/fonts/newsreader-normal-400.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mesh Newsreader";
+  src: url("/fonts/newsreader-italic-400.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* Selected Human editorial opening; existing pinned timeline stays intact. */
+.mesh-prologue {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  isolation: isolate;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 35px clamp(24px, 5.5vw, 100px) 55px;
+  background: #08366b;
+  color: #fff9ec;
+  font-family: "Mesh Newsreader", Georgia, serif;
+  opacity: min(1, max(0, calc((1 - var(--prologue-progress)) * 1.5)));
+}
+.has-prologue.logo-active .mesh-prologue { pointer-events: none; }
+.mesh-prologue-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 48%;
+  pointer-events: none;
+}
+.mesh-prologue::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #02182eaa, #02182e66 25%, #02182e66 65%, #02182ee8);
+}
+.mesh-prologue-copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1460px;
+  text-align: center;
+  transform: translateY(calc(var(--prologue-progress) * -35vh));
+  opacity: max(0, calc(1 - var(--prologue-progress) * 0.3));
+  text-shadow: 0 2px 18px #00182d44;
+}
+.mesh-prologue h2 {
+  margin: 0;
+  font: 400 clamp(45px, 5.65vw, 105px)/1.02 "Mesh Newsreader", Georgia, serif;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+}
+.mesh-prologue-line {
+  display: block;
+  white-space: nowrap;
+  animation: mesh-prologue-arrive 1s both;
+}
+.mesh-prologue-line:nth-child(1) { animation-delay: .14s; }
+.mesh-prologue-line:nth-child(2) { animation-delay: .27s; }
+.mesh-prologue-line:nth-child(3) { animation-delay: .46s; margin-top: .65em; }
+.mesh-prologue-line:nth-child(4) { animation-delay: .59s; }
+.mesh-prologue-line em {
+  font-family: "Mesh Newsreader", Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.15em;
+  text-transform: lowercase;
+}
+.mesh-prologue-hit {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+}
+.mesh-prologue-hit:focus-visible { outline: 3px solid #fff9ec; outline-offset: -8px; }
+@keyframes mesh-prologue-arrive {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 900px) {
+  .mesh-prologue { padding: 24px 24px 40px; }
+  .mesh-prologue-photo { object-position: 53% center; }
+  .mesh-prologue h2 {
+    font-size: clamp(35px, 7.9vw, 67px);
+    line-height: 1.06;
+  }
+  .mesh-prologue-line { white-space: normal; }
+  .mesh-prologue-line:nth-child(3) { margin-top: 1em; }
+  .mesh-prologue-ending { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .has-prologue .heat-logo { opacity: 1; transform: none; }
+  .mesh-prologue {
+    position: relative;
+    min-height: 560px;
+    height: 100svh;
+    opacity: 1;
+  }
+  .mesh-prologue-copy { transform: none; opacity: 1; }
+  .mesh-prologue-line { animation: none; opacity: 1; transform: none; }
+}

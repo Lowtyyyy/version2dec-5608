@@ -1,0 +1,92 @@
+@font-face {
+  font-family: "Mesh Urbanist";
+  src: url("/fonts/urbanist-400.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mesh Urbanist";
+  src: url("/fonts/urbanist-500.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mesh Urbanist";
+  src: url("/fonts/urbanist-600.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+/* Scoped to the homepage; the script identity mark and other routes stay intact. */
+.mesh-prologue,
+.mesh-prologue h2,
+.mesh-prologue-line em,
+.mesh-new-landing,
+.mesh-new-intro h1,
+.mesh-new-promise,
+.mesh-new-manifesto h2,
+.mesh-new-invitation p,
+.mesh-new-invitation p:nth-child(2),
+.mesh-new-invitation p:last-child,
+.mesh-new-portals h2,
+.mesh-new-portals p,
+.mesh-new-cta,
+.mesh-new-signoff {
+  font-family: "Mesh Urbanist", Arial, sans-serif;
+  font-style: normal;
+}
+.mesh-prologue-photo { object-position: 50% 38%; }
+.mesh-prologue::before {
+  background: linear-gradient(180deg, #031c3299, #031c328c 25%, #031c3299 65%, #031c32d9);
+}
+.mesh-prologue h2 {
+  font-size: clamp(42px, 5.35vw, 100px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+}
+.mesh-prologue-line em {
+  font-size: 1em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.mesh-prologue-line:nth-child(3) { margin-top: .85em; }
+.has-prologue .heat-nav button,
+.has-prologue .heat-nav > span,
+.has-prologue .heat-logo .heat-enter-label {
+  font-family: "Mesh Urbanist", Arial, sans-serif !important;
+}
+.mesh-new-intro h1 { font-weight: 400; font-size: clamp(62px, 7.4vw, 115px); letter-spacing: -.045em; }
+.mesh-new-intro h1 span { font-style: normal; }
+.mesh-new-promise { font-weight: 400; font-size: clamp(25px, 2.5vw, 36px); line-height: 1.2; }
+.mesh-new-manifesto h2 { font-size: clamp(20px, 1.8vw, 27px); font-weight: 500; }
+.mesh-new-human { font-size: 17px; line-height: 1.5; }
+.mesh-new-invitation p:first-child { font-size: 17px; line-height: 1.5; }
+.mesh-new-invitation p:nth-child(2) { font-size: 12px; letter-spacing: .035em; }
+.mesh-new-invitation p:last-child { font-size: clamp(22px, 2vw, 29px); line-height: 1.15; }
+.mesh-new-masthead > span:last-child { font-size: 10px; }
+.mesh-new-label { font-size: 11px !important; }
+.mesh-new-portals h2 { font-size: clamp(30px, 2.9vw, 44px); font-weight: 500; letter-spacing: -.025em; }
+.mesh-new-portals p:not(.mesh-new-label) { font-size: 18px; line-height: 1.55; }
+.mesh-new-portals .mesh-new-cta { font-size: 13px; font-weight: 500; }
+.mesh-new-signoff { font-size: 12px; }
+@media (max-width: 900px) {
+  .mesh-prologue h2 { font-size: clamp(28px, 7.1vw, 64px); line-height: 1.15; letter-spacing: -.03em; }
+  .mesh-prologue-photo { object-position: 50% center; }
+  .mesh-prologue-line:nth-child(3) { margin-top: 1.1em; }
+}
+@media (max-width: 800px) {
+  .mesh-new-intro h1 { font-size: clamp(51px, 13.1vw, 86px); }
+  .mesh-new-promise { font-size: 24px; }
+  .mesh-new-manifesto h2 { font-size: 18px; }
+  .mesh-new-human { font-size: 15px; }
+  .mesh-new-invitation p:first-child { font-size: 15px; }
+  .mesh-new-invitation p:nth-child(2) { font-size: 11px; }
+  .mesh-new-invitation p:last-child { font-size: 25px; }
+  .mesh-new-masthead > span:last-child { font-size: 9px; }
+  .mesh-new-label { font-size: 10px !important; }
+  .mesh-new-portals p:not(.mesh-new-label) { font-size: 17px; }
+  .mesh-new-portals .mesh-new-cta { font-size: 12px; }
+}

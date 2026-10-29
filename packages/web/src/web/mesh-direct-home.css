@@ -1,0 +1,20 @@
+/* Actual homepage: question, then manifesto. No pinned interstitial stages. */
+.mesh-direct-home {
+  background: #041625;
+  color: #fff9ec;
+  font-family: "Mesh Urbanist", Arial, sans-serif;
+}
+.mesh-direct-home > .mesh-prologue {
+  --prologue-progress: 0;
+  position: relative;
+  height: 100svh;
+  min-height: 0;
+  opacity: 1;
+}
+.mesh-direct-home .mesh-prologue-copy {
+  transform: none;
+  opacity: 1;
+}
+.mesh-direct-home > .mesh-new-landing {
+  position: relative;
+}

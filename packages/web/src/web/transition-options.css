@@ -1,0 +1,129 @@
+.transition-options {
+  --study-dock-height: 160px;
+  height: 200svh;
+  background: #041625;
+  color: #fff9ec;
+  font-family: "Mesh Urbanist", Arial, sans-serif;
+}
+.transition-options * { box-sizing: border-box; }
+.transition-stage {
+  position: sticky;
+  top: 0;
+  height: calc(100svh - var(--study-dock-height));
+  overflow: hidden;
+  isolation: isolate;
+}
+.transition-outgoing,
+.transition-incoming { position: absolute; inset: 0; will-change: transform, opacity; }
+.transition-outgoing { z-index: 1; }
+.transition-incoming { z-index: 2; overflow: hidden; }
+.transition-complete .transition-incoming { overflow-y: auto; }
+.transition-options .mesh-prologue {
+  position: absolute;
+  height: 100%;
+  min-height: 0;
+  opacity: 1;
+  padding-bottom: 0;
+}
+.transition-options .mesh-prologue-copy {
+  opacity: var(--question-alpha);
+  transform: translateY(calc(var(--transition-p) * -7svh));
+}
+.transition-options .mesh-prologue-line { animation: none; }
+.transition-options .mesh-home-manifesto { padding-top: 85px; min-height: calc(100svh - var(--study-dock-height)); }
+.transition-options .mesh-new-masthead { visibility: hidden; }
+.transition-options .mesh-new-intro {
+  min-height: 0;
+  padding-top: 25px;
+  padding-bottom: 40px;
+}
+.transition-options .mesh-new-intro,
+.transition-options .mesh-new-masthead { opacity: var(--manifesto-alpha); }
+.transition-dissolve .transition-outgoing { opacity: calc(1 - var(--transition-blend)); }
+.transition-dissolve .transition-incoming { opacity: var(--transition-blend); }
+.transition-dissolve .transition-incoming .mesh-new-intro {
+  transform: translateY(calc((1 - var(--transition-p)) * 4svh));
+}
+.transition-reveal .transition-outgoing { transform: translateY(calc(var(--transition-p) * -20%)); }
+.transition-reveal .transition-incoming { transform: translateY(calc((1 - var(--transition-p)) * 100%)); }
+.transition-depth .transition-outgoing {
+  opacity: calc(1 - var(--transition-blend));
+  transform: scale(calc(1 + var(--transition-p) * .14));
+}
+.transition-depth .transition-incoming {
+  opacity: var(--transition-blend);
+  transform: scale(calc(1.06 - var(--transition-p) * .06));
+}
+.transition-controls,
+.transition-dock {
+  position: fixed;
+  z-index: 20;
+  left: 22px;
+  right: 22px;
+  font-size: 10px;
+}
+.transition-controls {
+  top: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.transition-back { white-space: nowrap; font-size: 12px; }
+.transition-controls nav { display: flex; gap: 3px; padding: 4px; border: 1px solid #fff9ec40; background: #021625ed; }
+.transition-controls button,
+.transition-transport button {
+  padding: 11px 15px;
+  font: inherit;
+  color: #fff9ec;
+  background: #021625ed;
+  border: 1px solid #fff9ec40;
+  cursor: pointer;
+}
+.transition-controls button { border: 0; }
+.transition-controls button[aria-pressed="true"] { background: #fff9ec; color: #031b2d; }
+.transition-controls button:focus-visible,
+.transition-transport button:focus-visible,
+.transition-back:focus-visible,
+.transition-transport input:focus-visible { outline: 2px solid #fff9ec; outline-offset: 3px; }
+.transition-disclaimer { font-size: 9px; }
+.transition-dock {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--study-dock-height);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 25px;
+  padding: 20px 28px 42px;
+  background: #031625ef;
+  border: 1px solid #fff9ec33;
+}
+.transition-description { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.transition-description strong { font-size: 10px; font-weight: 500; letter-spacing: .07em; }
+.transition-transport { display: flex; gap: 10px; align-items: center; }
+.transition-transport input { width: 160px; accent-color: #fff9ec; cursor: pointer; }
+.transition-transport label { width: 32px; text-align: right; }
+.transition-dock p { margin: 0; font-size: 10px; opacity: .7; grid-column: 1 / -1; }
+@media (max-width: 900px) {
+  .transition-options { --study-dock-height: 205px; }
+  .transition-controls { left: 14px; right: 14px; flex-wrap: wrap; gap: 12px; }
+  .transition-controls nav { order: 3; width: 100%; }
+  .transition-controls button { flex: 1; padding: 11px 5px; font-size: 8px; }
+  .transition-disclaimer { font-size: 8px; }
+  .transition-options .mesh-home-manifesto { padding-top: 130px; }
+  .transition-dock { left: 0; right: 0; padding: 18px 14px 42px; grid-template-columns: 1fr; gap: 12px; }
+  .transition-description { font-size: 10px; }
+  .transition-transport { gap: 8px; }
+  .transition-transport button { padding: 10px 8px; font-size: 9px; white-space: nowrap; }
+  .transition-transport input { width: 0; flex: 1; min-width: 55px; }
+  .transition-dock p { font-size: 9px; }
+  .transition-options .mesh-prologue { padding-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .transition-options .transition-incoming,
+  .transition-options .transition-outgoing,
+  .transition-options .mesh-prologue-copy,
+  .transition-options .mesh-new-intro { transform: none; }
+  .transition-options button { transition: none; }
+}
