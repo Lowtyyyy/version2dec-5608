@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useParams } from "wouter";
-import { ArrowUpRight, Check, X, ArrowLeft } from "lucide-react";
+import { ArrowUpRight, ArrowLeft } from "lucide-react";
+import { ProcessBlocks } from "../components/process-blocks";
+import "../process-chapters.css";
 import { useCreation } from "../queries/creative";
 import { ArtMedia, Loading, Notice, number } from "../components/shared";
 import { RequestDialog } from "../components/request-dialog";
@@ -8,7 +10,6 @@ export default function Creation() {
   const { id } = useParams<{ id: string }>();
   const q = useCreation(Number(id));
   const [dialog, setDialog] = useState(false);
-  const [license, setLicense] = useState("Commercial use");
   if (q.isLoading) return <Loading />;
   if (q.error || !q.data)
     return (
@@ -36,10 +37,21 @@ export default function Creation() {
             <span className="eyebrow">ABOUT THIS WORK</span>
             <p>{w.description || "An independent creative work, made and shared on Mesh."}</p>
           </div>
+          <section className="detail-process public-process" aria-labelledby="creation-process-heading">
+            <span className="eyebrow">BEHIND THIS CREATION</span>
+            <h2 id="creation-process-heading">How it came together.</h2>
+            {w.process?.length ? (
+              <ProcessBlocks blocks={w.process} />
+            ) : (
+              <p className="form-note">
+                {w.creator.name} hasn’t shared the process behind this piece yet.
+              </p>
+            )}
+          </section>
         </div>
         <div className="detail-panel">
           <span className="eyebrow">
-            {w.demo ? "DEMO COLLECTION" : "REGISTERED CREATION"} / #{number(w.id)}
+            {w.demo ? "DEMO COLLECTION" : "CREATION"} / #{number(w.id)}
           </span>
           <h1>{w.title}</h1>
           <Link className="byline" to={`/creator/${w.creator.id}`}>
@@ -68,67 +80,14 @@ export default function Creation() {
               <dt>TOOLS</dt>
               <dd>{w.tools || "Not specified"}</dd>
             </div>
-            <div>
-              <dt>OWNERSHIP</dt>
-              <dd>
-                {w.demo ? "DEMO CLAIM" : "CREATOR-CLAIMED"} <Check size={12} />
-              </dd>
-            </div>
           </dl>
-          <span className="eyebrow">USAGE RIGHTS</span>
-          <div className="rights">
-            {[
-              [w.personal, "Personal use"],
-              [w.commercial, "Commercial licensing"],
-              [w.remix, "Remixing"],
-              [w.training, "AI training"],
-            ].map(([v, t]) => (
-              <div key={String(t)}>
-                {v ? <Check size={14} /> : <X size={14} />}
-                <span>{t}</span>
-                <span>{v ? "ALLOWED" : "NOT ALLOWED"}</span>
-              </div>
-            ))}
-          </div>
-          <div className="licenses">
-            <span className="eyebrow">
-              {w.demo ? "EXAMPLE LICENSE PRICING" : "REQUEST A LICENSE"}
-            </span>
-            {[
-              ...(w.personal ? ["Personal use"] : []),
-              ...(w.commercial ? ["Commercial use"] : []),
-              "Exclusive license",
-            ].map((k) => (
-              <button
-                className={license === k ? "selected" : ""}
-                key={k}
-                onClick={() => setLicense(k)}
-              >
-                <span className="radio-dot" />
-                {k}
-                <strong>
-                  €{k === "Personal use" ? 10 : k === "Commercial use" ? w.price : w.exclusivePrice}
-                </strong>
-              </button>
-            ))}
-          </div>
           <button className="button wide" onClick={() => setDialog(true)}>
-            REQUEST LICENSE <ArrowUpRight size={16} />
+            GET IN TOUCH <ArrowUpRight size={16} />
           </button>
-          <button
-            className="button secondary wide"
-            onClick={() => {
-              setLicense("Collaboration");
-              setDialog(true);
-            }}
-          >
-            CONTACT CREATOR <ArrowUpRight size={16} />
-          </button>
-          <p className="form-note">
-            {w.demo
-              ? "Illustrative demo only. Source artwork is not licensed through this profile."
-              : "Rights and ownership are declared by the creator, not independently verified. License terms are agreed directly with the creator. No checkout or automatic license issuance."}
-          </p>
+          <Link className="button secondary wide" to={`/creator/${w.creator.id}`}>
+            {w.creator.name.toUpperCase()}’S FULL PROCESS <ArrowUpRight size={16} />
+          </Link>
+          {w.demo && <p className="form-note">Illustrative demo creation.</p>}
         </div>
       </div>
       {dialog && (
@@ -137,9 +96,6 @@ export default function Creation() {
           profileId={w.profileId}
           creationId={w.id}
           demo={w.demo}
-          personal={w.personal}
-          commercial={w.commercial}
-          initial={license}
           onClose={() => setDialog(false)}
         />
       )}

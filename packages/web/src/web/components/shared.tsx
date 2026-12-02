@@ -137,7 +137,7 @@ export function ArtCard({ work }: { work: Work }) {
       </Link>
       <div className="art-info">
         <Link to={`/creation/${work.id}`}>{work.title}</Link>
-        <span>€{work.price}</span>
+        {work.process?.length ? <span>PROCESS SHARED</span> : null}
       </div>
       <div className="art-meta">
         <Link to={`/creator/${work.creator.id}`}>

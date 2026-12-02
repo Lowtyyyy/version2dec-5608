@@ -13,6 +13,7 @@ export const processBlockSchema = z.discriminatedUnion("kind", [
   z.object({ id: z.string().uuid(), kind: z.enum(["video", "audio"]), items: z.array(mediaSchema).length(1), text: z.string().max(2000) }),
 ]);
 export const chapterInput = z.object({ topic: z.number().int().min(0).max(4), blocks: z.array(processBlockSchema).max(40).refine(b => new Set(b.map(x => x.id)).size === b.length, "Duplicate blocks") });
+export const creationProcessInput = z.array(processBlockSchema).max(20).refine(b => new Set(b.map(x => x.id)).size === b.length, "Duplicate blocks");
 export type ProcessBlock = z.infer<typeof processBlockSchema>;
 export type ProcessMedia = z.infer<typeof mediaSchema>;
 export type Chapter = { topic: number; blocks: ProcessBlock[]; updatedAt: string };

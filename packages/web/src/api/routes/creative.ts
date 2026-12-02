@@ -11,6 +11,8 @@ import { s3 } from "../lib/s3";
 import { portfolioLinkSchema } from "../../shared/portfolio";
 import { profileMedia, publicProfile, validateAvatar } from "./profile-media";
 import { creationCategories as categories } from "../../shared/categories";
+import { creationProcessInput } from "../../shared/process";
+import { validateProcessMedia } from "./process";
 const profileInput = z.object({
   name: z.string().trim().min(2).max(60),
   location: z.string().trim().min(2).max(100),
@@ -81,12 +83,14 @@ export const creative = {
         category: z.enum(categories),
         ai: z.enum(["HUMAN-MADE", "AI-ASSISTED", "AI-GENERATED"]),
         tools: z.string().max(300),
+        process: creationProcessInput.optional(),
       }),
     )
     .handler(async ({ input, context }) => {
       const [p] = await db.select().from(profiles).where(eq(profiles.userId, context.user.id));
       const [w] = await db.select().from(creations).where(eq(creations.id, input.id));
       if (!p || !w || w.profileId !== p.id || w.hidden) throw new ORPCError("FORBIDDEN");
+      if (input.process) await validateProcessMedia(input.process, context.user.id);
       const { id, ...data } = input;
       const [updated] = await db
         .update(creations)
@@ -195,12 +199,7 @@ export const creative = {
         mediaType: z.string(),
         ai: z.enum(["AI-ASSISTED", "AI-GENERATED", "HUMAN-MADE"]),
         tools: z.string().max(300),
-        personal: z.boolean(),
-        commercial: z.boolean(),
-        remix: z.boolean(),
-        training: z.boolean(),
-        price: z.number().int().min(0).max(1000000),
-        exclusivePrice: z.number().int().min(0).max(1000000),
+        process: creationProcessInput.default([]),
         claim: z.literal(true),
       }),
     )
@@ -217,6 +216,7 @@ export const creative = {
         head.ContentType !== input.mediaType
       )
         throw new ORPCError("BAD_REQUEST", { message: "The uploaded file is invalid." });
+      await validateProcessMedia(input.process, context.user.id);
       const { claim: _claim, ...record } = input;
       const [c] = await db
         .insert(creations)
@@ -229,7 +229,7 @@ export const creative = {
       z.object({
         profileId: z.number().int().positive(),
         creationId: z.number().int().positive().optional(),
-        kind: z.enum(["Personal use", "Commercial use", "Exclusive license", "Collaboration"]),
+        kind: z.enum(["Collaboration", "Commission", "Just saying hello"]),
         message: z.string().trim().min(10).max(4000),
       }),
     )
@@ -245,11 +245,6 @@ export const creative = {
       if (input.creationId) {
         const [c] = await db.select().from(creations).where(eq(creations.id, input.creationId));
         if (!c || c.hidden || c.profileId !== p.id) throw new ORPCError("BAD_REQUEST");
-        if (
-          (input.kind === "Personal use" && !c.personal) ||
-          (input.kind === "Commercial use" && !c.commercial)
-        )
-          throw new ORPCError("BAD_REQUEST", { message: "This usage is not available." });
       }
       const [r] = await db
         .insert(requests)

@@ -5,6 +5,7 @@ import { useMine, usePublish } from "../queries/creative";
 import { client } from "../lib/api";
 import { Protected, Loading, Notice } from "../components/shared";
 import { creationCategories } from "../../shared/categories";
+import { mediaTypes, type ProcessBlock, type ProcessMedia } from "../../shared/process";
 function PublishContent() {
   const mine = useMine();
   const publish = usePublish();
@@ -15,6 +16,7 @@ function PublishContent() {
   const [stage, setStage] = useState("");
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
+  const [processFiles, setProcessFiles] = useState<File[]>([]);
   const ref = useRef<HTMLInputElement>(null);
   function choose(f: File | undefined) {
     if (!f) return;
@@ -74,6 +76,29 @@ function PublishContent() {
         throw new Error(
           `Upload failed (${response.status}). Your creation has not been published.`,
         );
+      setStage("UPLOADING PROCESS…");
+      const process: ProcessBlock[] = [];
+      const story = String(f.get("story") ?? "").trim();
+      if (story) process.push({ id: crypto.randomUUID(), kind: "text", text: story });
+      if (processFiles.length) {
+        const items: ProcessMedia[] = [];
+        for (const pf of processFiles) {
+          const type = mediaTypes.find((t) => t === pf.type && t.startsWith("image/"));
+          if (!type || pf.size > 50 * 1024 * 1024)
+            throw new Error("Process images must be JPG, PNG, WebP or GIF under 50 MB.");
+          const s = await client.process.presign({ filename: pf.name, contentType: type, size: pf.size });
+          const r = await fetch(s.url, {
+            method: "PUT",
+            body: pf,
+            headers: { "Content-Type": type, "x-amz-acl": "public-read" },
+          });
+          if (!r.ok) throw new Error("A process image failed to upload. Nothing was published.");
+          items.push({ key: s.key, type, caption: "" });
+        }
+        process.push({ id: crypto.randomUUID(), kind: "gallery", items, text: "" });
+      }
+      const link = String(f.get("processLink") ?? "").trim();
+      if (link) process.push({ id: crypto.randomUUID(), kind: "link", url: link, text: "" });
       setStage("PUBLISHING YOUR CREATION…");
       const work = await publish.mutateAsync({
         title: String(f.get("title")),
@@ -83,12 +108,7 @@ function PublishContent() {
         mediaType: file.type,
         ai: String(f.get("ai")) as "AI-ASSISTED",
         tools: String(f.get("tools")),
-        personal: f.get("personal") === "on",
-        commercial: f.get("commercial") === "on",
-        remix: f.get("remix") === "on",
-        training: f.get("training") === "on",
-        price: Number(f.get("price")),
-        exclusivePrice: Number(f.get("exclusivePrice")),
+        process,
         claim: true,
       });
       navigate(
@@ -105,8 +125,8 @@ function PublishContent() {
   return (
     <main className="page publish-page">
       <div className="page-kicker">
-        <span>CREATE → CLAIM → PUBLISH</span>
-        <span>YOUR WORK. YOUR TERMS.</span>
+        <span>CREATE → SHOW THE PROCESS → PUBLISH</span>
+        <span>THE HUMAN BEHIND THE WORK.</span>
       </div>
       <h1>Make it yours.</h1>
       <p className="page-intro">
@@ -242,75 +262,55 @@ function PublishContent() {
                 placeholder="Midjourney · Photoshop · Camera…"
               />
             </label>
-            <span className="eyebrow form-divider">03 / YOUR RIGHTS</span>
+            <span className="eyebrow form-divider">03 / BEHIND THIS CREATION</span>
             <p className="form-note">
-              Choose what you’re open to. License details are agreed directly with you. AI training
-              is off by default.
+              Show how it came together: the first idea, sketches, failed attempts, the moment it
+              clicked. This sits at the centre of the creation page.
             </p>
-            <div className="rights-checkboxes">
-              {[
-                ["personal", "Personal use", true],
-                ["commercial", "Commercial licensing", true],
-                ["remix", "Remixing", false],
-                ["training", "AI training", false],
-              ].map(([key, text, checked]) => (
-                <label key={String(key)}>
-                  <input
-                    aria-label={String(text)}
-                    name={String(key)}
-                    type="checkbox"
-                    defaultChecked={Boolean(checked)}
-                  />
-                  {text}
-                </label>
-              ))}
-            </div>
-            <div className="form-columns">
-              <label>
-                COMMERCIAL LICENSE (€)
-                <input
-                  aria-label="Commercial license price"
-                  name="price"
-                  type="number"
-                  min={0}
-                  max={1000000}
-                  step={1}
-                  required
-                  defaultValue={150}
-                />
-              </label>
-              <label>
-                EXCLUSIVE LICENSE (€)
-                <input
-                  aria-label="Exclusive license Commercial license price"
-                  name="exclusivePrice"
-                  type="number"
-                  min={0}
-                  max={1000000}
-                  step={1}
-                  required
-                  defaultValue={1500}
-                />
-              </label>
-            </div>
-            <span className="eyebrow form-divider">04 / MAKE YOUR CLAIM</span>
-            <label className="check-label claim">
-              <input
-                aria-label="Confirm public profile and rights responsibility"
-                type="checkbox"
-                required
+            <label>
+              THE STORY
+              <textarea
+                aria-label="The story behind this creation"
+                name="story"
+                rows={5}
+                maxLength={10000}
+                placeholder="Where did it start? What changed along the way? What did you decide, and why?"
               />
-              I created this work or hold the necessary rights to publish it. I understand this is a
-              creator-declared claim, not legal verification, and that tool terms and third-party
-              rights still apply.
+            </label>
+            <label>
+              PROCESS IMAGES (SKETCHES, ITERATIONS, WORK IN PROGRESS)
+              <input
+                aria-label="Process images"
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(e) => setProcessFiles(Array.from(e.target.files ?? []).slice(0, 12))}
+              />
+            </label>
+            {processFiles.length > 0 && (
+              <p className="form-note">{processFiles.length} process image(s) selected.</p>
+            )}
+            <label>
+              A LINK FROM THE PROCESS (OPTIONAL)
+              <input
+                aria-label="Process link"
+                name="processLink"
+                type="url"
+                maxLength={2000}
+                placeholder="https:// a moodboard, a reel, a playlist…"
+              />
+            </label>
+            <label className="check-label claim">
+              <input aria-label="Confirm you made this work" type="checkbox" required />
+              I made this work, or I was part of the team that did, and the credits above are honest.
             </label>
             {error && <Notice error>{error}</Notice>}
             <button className="button wide" disabled={busy || !file}>
-              {busy ? stage : "CLAIM & PUBLISH CREATION"}
+              {busy ? stage : "PUBLISH CREATION"}
               <ArrowUpRight size={16} />
             </button>
             <p className="form-note">
-              Published works and their metadata are public. No fees or transactions are triggered.
+              Published works, their process and metadata are public.
             </p>
           </div>
         </div>
