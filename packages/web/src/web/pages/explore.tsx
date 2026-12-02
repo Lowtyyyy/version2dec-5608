@@ -15,7 +15,6 @@ export default function Explore() {
   const [view, setView] = useState(
     new URLSearchParams(location.search).get("view") === "creators" ? "creators" : "works",
   );
-  const [licensable, setLicensable] = useState(false);
   const [region, setRegion] = useState("All locations");
   const [ai, setAi] = useState(false);
   const [aiGenerated, setAiGenerated] = useState(false);
@@ -29,7 +28,6 @@ export default function Explore() {
       (category === "ALL" ||
         w.category === category ||
         (category === "AI" && w.ai !== "HUMAN-MADE")) &&
-      (!licensable || w.commercial) &&
       matchesAi(w.ai) &&
       `${w.title} ${w.creator.name} ${w.tools} ${w.creator.disciplines}`
         .toLowerCase()
@@ -40,7 +38,6 @@ export default function Explore() {
       !p.demo &&
       `${p.name} ${p.disciplines} ${p.location}`.toLowerCase().includes(query.toLowerCase()) &&
       (region === "All locations" || p.location.includes(region)) &&
-      (!licensable || p.available.toLowerCase().includes("licens")) &&
       ((!ai && !aiGenerated) || works.data?.some((w) =>
         !w.demo && !w.hidden && !w.creator.demo && w.profileId === p.id && matchesAi(w.ai))),
   );
@@ -132,15 +129,6 @@ export default function Explore() {
               onChange={(e) => setAiGenerated(e.target.checked)}
             />{" "}
             AI-generated
-          </label>
-          <label>
-            <input
-              aria-label="Commercial licensing"
-              type="checkbox"
-              checked={licensable}
-              onChange={(e) => setLicensable(e.target.checked)}
-            />{" "}
-            Commercial licensing
           </label>
         </div>
       </div>

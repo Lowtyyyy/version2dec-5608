@@ -27,12 +27,16 @@ export const creations = sqliteTable("creations", {
   mediaType: text("media_type").notNull(),
   ai: text("ai").notNull(),
   tools: text("tools").notNull(),
-  personal: integer("personal", { mode: "boolean" }).notNull(),
-  commercial: integer("commercial", { mode: "boolean" }).notNull(),
-  remix: integer("remix", { mode: "boolean" }).notNull(),
-  training: integer("training", { mode: "boolean" }).notNull(),
-  price: integer("price").notNull(),
-  exclusivePrice: integer("exclusive_price").notNull(),
+  // The story behind this specific creation (sketches, iterations, decisions).
+  process: text("process", { mode: "json" }).$type<ProcessBlock[]>().notNull().default(sql`'[]'`),
+  // Legacy licensing columns: no longer collected or shown. Kept so existing
+  // rows stay intact; filled automatically on insert. Safe to drop later.
+  personal: integer("personal", { mode: "boolean" }).notNull().$default(() => false),
+  commercial: integer("commercial", { mode: "boolean" }).notNull().$default(() => false),
+  remix: integer("remix", { mode: "boolean" }).notNull().$default(() => false),
+  training: integer("training", { mode: "boolean" }).notNull().$default(() => false),
+  price: integer("price").notNull().$default(() => 0),
+  exclusivePrice: integer("exclusive_price").notNull().$default(() => 0),
   createdAt: text("created_at").notNull(),
   demo: integer("demo", { mode: "boolean" }).notNull().default(false),
   position: integer("position").notNull().default(0),

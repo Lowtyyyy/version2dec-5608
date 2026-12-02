@@ -11,8 +11,6 @@ export function RequestDialog({
   demo,
   onClose,
   initial = "Collaboration",
-  personal = true,
-  commercial = true,
 }: {
   profileId: number;
   creationId?: number;
@@ -20,8 +18,6 @@ export function RequestDialog({
   demo: boolean;
   onClose: () => void;
   initial?: string;
-  personal?: boolean;
-  commercial?: boolean;
 }) {
   const { data: session } = authClient.useSession();
   const request = useRequest();
@@ -53,8 +49,7 @@ export function RequestDialog({
               <Check />
             </div>
             <p>
-              Your request is now in the creator’s inbox. You can see it in Messages. No payment has
-              been taken and no license has been issued.
+              Your message is now in the creator’s inbox. You can see it in Messages.
             </p>
             <Link className="button" to="/messages">
               VIEW MESSAGES <ArrowUpRight size={16} />
@@ -63,8 +58,7 @@ export function RequestDialog({
         ) : demo ? (
           <>
             <Notice>
-              This is a fictional demo creator. This artwork is illustrative and is not available to
-              license on Mesh.
+              This is a fictional demo creator, so messages can’t be sent.
             </Notice>
             <p>
               Member profiles can receive real inquiries. Create your Digital Self to join the
@@ -77,7 +71,7 @@ export function RequestDialog({
         ) : !session ? (
           <>
             <p>
-              Sign in to send a brief or request a license. Your name and email will be shared with
+              Sign in to get in touch. Your name and email will be shared with
               the creator.
             </p>
             <Link className="button" to="/join">
@@ -91,51 +85,38 @@ export function RequestDialog({
               request.mutate({
                 profileId,
                 creationId,
-                kind: kind as
-                  | "Personal use"
-                  | "Commercial use"
-                  | "Exclusive license"
-                  | "Collaboration",
+                kind: kind as "Collaboration" | "Commission" | "Just saying hello",
                 message,
               });
             }}
           >
             <label>
-              TYPE OF REQUEST
+              WHAT IS THIS ABOUT?
               <select value={kind} onChange={(e) => setKind(e.target.value)}>
-                {(creationId
-                  ? [
-                      ...(personal ? ["Personal use"] : []),
-                      ...(commercial ? ["Commercial use"] : []),
-                      "Exclusive license",
-                      "Collaboration",
-                    ]
-                  : ["Collaboration"]
-                ).map((k) => (
+                {["Collaboration", "Commission", "Just saying hello"].map((k) => (
                   <option key={k}>{k}</option>
                 ))}
               </select>
             </label>
             <label>
-              YOUR BRIEF
+              YOUR MESSAGE
               <textarea
-                aria-label="Your brief"
+                aria-label="Your message"
                 required
                 minLength={10}
                 maxLength={4000}
                 rows={5}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tell them about your project, intended use, timeline and budget."
+                placeholder="What caught your eye, and what you have in mind."
               />
             </label>
             <p className="form-note">
               Sending as {session.user.name}. Your email is shared with the creator for their reply.
-              Requests are not binding licenses.
             </p>
             {request.error && <Notice error>{request.error.message}</Notice>}
             <button disabled={request.isPending} className="button">
-              {request.isPending ? "SENDING…" : "SEND REQUEST"}
+              {request.isPending ? "SENDING…" : "SEND MESSAGE"}
               <ArrowUpRight size={16} />
             </button>
           </form>
