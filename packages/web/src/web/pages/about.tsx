@@ -8,16 +8,12 @@ export default function About() {
           <span>THE FUTURE IS HUMAN</span>
         </div>
         <h1>
-          The AI economy
-          <br />
-          should belong
-          <br />
-          to everyone.
+          Creativity is human. Let's bring back transparency and trust as some of the pillar of the creation process.
         </h1>
         <div className="about-intro">
           <span className="manifesto-star">✳</span>
           <p>
-            AI has made extraordinary creative tools accessible to almost everyone. But where does
+            AI has made creative tools accessible to almost everyone. But where does
             the value of that creativity go?
           </p>
         </div>
@@ -26,23 +22,11 @@ export default function About() {
         <SectionLabel n="01">A NEW LAYER</SectionLabel>
         <div className="editorial-row">
           <h2>
-            The internet was
-            <br />
-            built around
-            <br />
-            platforms.
-            <br />
-            <span className="muted">
-              This is built
-              <br />
-              around you.
-            </span>
+            MESH is built around you
           </h2>
           <div className="editorial-side">
             <h3>
-              Identity. Ownership.
-              <br />
-              Provenance. Opportunity.
+              New age of creativity.
             </h3>
             <p>
               Mesh is a home for the human creative economy. Use the tools you love. Bring what you

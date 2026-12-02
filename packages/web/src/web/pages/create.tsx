@@ -4,6 +4,7 @@ import { Upload, ArrowUpRight, Check, FileImage, X } from "lucide-react";
 import { useMine, usePublish } from "../queries/creative";
 import { client } from "../lib/api";
 import { Protected, Loading, Notice } from "../components/shared";
+import { creationCategories } from "../../shared/categories";
 function PublishContent() {
   const mine = useMine();
   const publish = usePublish();
@@ -184,9 +185,7 @@ function PublishContent() {
             <div className="publish-philosophy">
               <span className="small-star">✳</span>
               <h3>
-                Any tool.
-                <br />
-                All you.
+                Make sure your work is seen, connected and recognised as yours.
               </h3>
               <p>
                 Photoshop, Blender, your camera, an AI tool or your own hands. We don’t make your
@@ -220,17 +219,7 @@ function PublishContent() {
             <label>
               CATEGORY
               <select name="category">
-                {[
-                  "ART",
-                  "DESIGN",
-                  "PHOTOGRAPHY",
-                  "MUSIC",
-                  "VIDEO",
-                  "3D",
-                  "AI",
-                  "FASHION",
-                  "OTHER",
-                ].map((c) => (
+                {creationCategories.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
               </select>

@@ -1,0 +1,10 @@
+/* Permanent logo accent, independent of each page's light/dark palette. */
+:root { --mesh-logo-symbol-color: #c8ff35; }
+#mesh-site .mesh-logo-symbol { color: var(--mesh-logo-symbol-color); }
+
+/* Preserve the buyer footer's original full-size trademark typography. */
+.buyer-footer .buyer-logo .mesh-logo-symbol {
+  font-size: inherit;
+  vertical-align: baseline;
+  letter-spacing: inherit;
+}

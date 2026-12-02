@@ -1,10 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X, ArrowUpRight } from "lucide-react";
 import { useMine, useSaveProfile, useEditWork } from "../queries/creative";
 import type { Work } from "../queries/creative";
 import { Notice, ArtMedia } from "./shared";
 import { authClient } from "../lib/auth";
 import { Link } from "wouter";
+import { client } from "../lib/api";
+import { portfolioLinkSchema } from "../../shared/portfolio";
+import { ProfilePhoto } from "./profile-presence";
+import { PortfolioFields } from "./profile-fields";
+import { AvatarCropper } from "./avatar-cropper";
+import { creationCategories } from "../../shared/categories";
 
 export function SelfDialog({
   title,
@@ -25,7 +31,7 @@ export function SelfDialog({
     <dialog
       ref={ref}
       className="self-dialog"
-      onCancel={onClose}
+      onCancel={(e) => { e.preventDefault(); onClose(); }}
     >
       <div className="self-dialog-top">
         <span>{title}</span>
@@ -48,34 +54,71 @@ export function IdentityDialog({
   const save = useSaveProfile();
   const p = mine.data;
   const { data: session } = authClient.useSession();
+  const [links, setLinks] = useState(p?.portfolioLinks ?? []);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [cropSource, setCropSource] = useState<File | null>(null);
+  const [checkingPhoto, setCheckingPhoto] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState("");
+  const [removedPhoto, setRemovedPhoto] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const photoInput = useRef<HTMLInputElement>(null);
+  const photoSelection = useRef(0);
+  useEffect(() => () => { photoSelection.current += 1; }, []);
+  useEffect(() => () => { if (photoPreview) URL.revokeObjectURL(photoPreview); }, [photoPreview]);
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (cropSource || checkingPhoto) { setError("Use or cancel the photo crop before saving your identity."); return; }
+    const f = new FormData(e.currentTarget);
+    const valid = portfolioLinkSchema.array().max(12).safeParse(links);
+    if (!valid.success) { setError(valid.error.issues[0]?.message ?? "Check your portfolio links."); return; }
+    setBusy(true); setError("");
+    try {
+      let avatarAsset = removedPhoto ? "" : (p?.avatarAsset ?? "");
+      if (photo) {
+        const signed = await client.creative.presignAvatar({ filename: photo.name, contentType: photo.type as "image/jpeg", size: photo.size });
+        const response = await fetch(signed.url, { method: "PUT", body: photo, headers: { "Content-Type": photo.type, "x-amz-acl": "public-read" } });
+        if (!response.ok) throw new Error(`Photo upload failed (${response.status}). Your profile has not been saved.`);
+        avatarAsset = signed.key;
+      }
+      await save.mutateAsync({
+        name: String(f.get("name")), location: String(f.get("location")),
+        disciplines: String(f.get("disciplines")), bio: String(f.get("bio")),
+        available: String(f.get("available")), avatarAsset, portfolioLinks: valid.data,
+      });
+      onClose(); afterSave?.();
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not save your profile."); }
+    finally { setBusy(false); }
+  }
   return (
-    <SelfDialog title="YOUR DIGITAL SELF / IDENTITY" onClose={onClose}>
+    <SelfDialog title="YOUR DIGITAL SELF / IDENTITY" onClose={() => { if (!busy) onClose(); }}>
       <h2>{p ? "The person behind it." : "Start with you."}</h2>
       <p>
-        Your name, your practice, your point of view. Set up your public identity before adding
-        work.
+        Your name, your practice, your point of view. Add a photo and connect the places your work already lives. Uploading creations to Mesh is optional.
       </p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const f = new FormData(e.currentTarget);
-          save.mutate(
-            {
-              name: String(f.get("name")),
-              location: String(f.get("location")),
-              disciplines: String(f.get("disciplines")),
-              bio: String(f.get("bio")),
-              available: String(f.get("available")),
-            },
-            {
-              onSuccess: () => {
-                onClose();
-                afterSave?.();
-              },
-            },
-          );
-        }}
-      >
+      <form onSubmit={submit}>
+        <fieldset className="profile-photo-fields" disabled={busy}>
+          <legend>PROFILE PHOTO / OPTIONAL</legend>
+          <ProfilePhoto name={p?.name ?? session?.user.name ?? "You"} url={photoPreview || (!removedPhoto ? p?.avatarUrl : "")} />
+          <div className="profile-photo-buttons">
+            <button type="button" onClick={() => photoInput.current?.click()}>{photoPreview || (!removedPhoto && p?.avatarUrl) ? "Change photo" : "Upload photo"}</button>
+            {(photo || (!removedPhoto && p?.avatarUrl)) && <button type="button" onClick={() => { photoSelection.current += 1; setCheckingPhoto(false); setPhoto(null); setCropSource(null); setPhotoPreview(""); setRemovedPhoto(true); if (photoInput.current) photoInput.current.value = ""; }}>Remove photo</button>}
+          </div>
+          <input ref={photoInput} type="file" aria-label="Upload profile picture" accept="image/jpeg,image/png,image/webp" onChange={async (e) => {
+            const file = e.target.files?.[0]; if (!file) return;
+            const selection = ++photoSelection.current;
+            e.target.value = "";
+            setCheckingPhoto(false);
+            if (!/^image\/(jpeg|png|webp)$/.test(file.type) || !file.size || file.size > 5 * 1024 * 1024) { setError("Choose a JPG, PNG or WebP profile photo under 5 MB."); return; }
+            setCheckingPhoto(true);
+            try { const image = await createImageBitmap(file); image.close(); } catch { if (selection === photoSelection.current) { setCheckingPhoto(false); setError("That file could not be opened as an image. Choose another photo."); } return; }
+            if (selection !== photoSelection.current) return;
+            setCheckingPhoto(false);
+            setCropSource(file); setError("");
+          }} />
+          {cropSource && <AvatarCropper key={photoSelection.current} file={cropSource} onCancel={() => { setCropSource(null); setError(""); }} onApply={(cropped) => { setPhoto(cropped); setPhotoPreview(URL.createObjectURL(cropped)); setRemovedPhoto(false); setCropSource(null); setError(""); }} />}
+          <p>JPG, PNG or WebP · up to 5 MB. Your photo is public after saving.</p>
+        </fieldset>
         <label>
           NAME
           <input
@@ -126,6 +169,7 @@ export function IdentityDialog({
             defaultValue={p?.available ?? "Licensing · Creative collaborations"}
           />
         </label>
+        <PortfolioFields links={links} onChange={setLinks} />
         {!p && (
           <label className="self-checkbox">
             <input
@@ -137,9 +181,9 @@ export function IdentityDialog({
             legal ownership.
           </label>
         )}
-        {save.error && <Notice error>{save.error.message}</Notice>}
-        <button className="self-primary" disabled={save.isPending}>
-          {save.isPending ? "SAVING…" : "SAVE YOUR IDENTITY"}
+        {error && <Notice error>{error}</Notice>}
+        <button className="self-primary" disabled={busy || checkingPhoto || Boolean(cropSource)}>
+          {busy ? "SAVING…" : "SAVE YOUR IDENTITY"}
           <ArrowUpRight size={16} />
         </button>
       </form>
@@ -209,17 +253,7 @@ export function WorkDialog({
           <label>
             CATEGORY
             <select name="category" defaultValue={work.category}>
-              {[
-                "ART",
-                "DESIGN",
-                "PHOTOGRAPHY",
-                "MUSIC",
-                "VIDEO",
-                "3D",
-                "AI",
-                "FASHION",
-                "OTHER",
-              ].map((c) => (
+              {creationCategories.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>

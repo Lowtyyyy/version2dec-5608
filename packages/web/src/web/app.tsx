@@ -15,14 +15,21 @@ import SelfPage, { SelfPreview } from "./pages/self";
 import Create from "./pages/create";
 import Messages from "./pages/messages";
 import About from "./pages/about";
+import "./mesh-site-typography.css";
+import "./creator-photo.css";
+import "./mesh-brand.css";
+import "./about-photo.css";
+import { authClient } from "./lib/auth";
 function Pages() {
   const [location] = useLocation();
+  const { data: session } = authClient.useSession();
+  const creatorPhoto = ["/join", "/explore"].includes(location) || (!!session && ["/create", "/messages"].includes(location));
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = "Mesh — Your creativity, in the AI age.";
   }, [location]);
   return (
-    <>
+    <div id="mesh-site" className={location === "/about" ? "about-photo" : creatorPhoto ? "creator-photo" : undefined}>
       {!["/", "/creativity", "/opening-options", "/transition-options", "/self", "/self-preview"].includes(location) && (
         <Header />
       )}
@@ -48,9 +55,9 @@ function Pages() {
         </Route>
       </Switch>
       {!["/", "/creativity", "/opening-options", "/transition-options", "/self", "/self-preview"].includes(location) && (
-        <Footer />
+        <Footer hideTagline={["/join", "/explore"].includes(location)} />
       )}
-    </>
+    </div>
   );
 }
 export default function App() {

@@ -16,7 +16,13 @@ import type { Work } from "../queries/creative";
 import { Protected, Loading, Notice } from "../components/shared";
 import { SelfGallery } from "../components/self-gallery";
 import { IdentityDialog, WorkDialog, SelfDialog } from "../components/self-dialogs";
+import { ConnectionsDialog } from "../components/connections-dialog";
+import { ProcessChapters } from "../components/process-chapters";
+import { ProfilePhoto, PortfolioLinks } from "../components/profile-presence";
 import "../self-flow.css";
+import "../self-paper.css";
+import "../self-photo.css";
+import "../self-process.css";
 
 const previewWorks: Work[] = [
   ["CHROMATIC STUDY", "blue", "3D"],
@@ -54,6 +60,9 @@ const previewWorks: Work[] = [
     disciplines: "Your creative practice",
     bio: "",
     available: "",
+    avatarAsset: "",
+    avatarUrl: "",
+    portfolioLinks: [],
     demo: true,
   },
 }));
@@ -63,11 +72,11 @@ function SelfContent({ preview = false }: { preview?: boolean }) {
   return preview ? (
     <SelfExperience preview />
   ) : mine.isLoading ? (
-    <div className="self-flow">
+    <div className="self-flow self-photo">
       <Loading />
     </div>
   ) : mine.error ? (
-    <div className="self-flow">
+    <div className="self-flow self-photo">
       <Notice error>{mine.error.message}</Notice>
     </div>
   ) : (
@@ -84,6 +93,7 @@ function SelfExperience({ preview = false }: { preview?: boolean }) {
   const [samples, setSamples] = useState(previewWorks);
   const [active, setActive] = useState<Work | null>(null);
   const [identity, setIdentity] = useState(false);
+  const [connections, setConnections] = useState(false);
   const [editing, setEditing] = useState<Work | null>(null);
   const [removing, setRemoving] = useState<Work | null>(null);
   const [outBusy, setOutBusy] = useState(false);
@@ -108,10 +118,10 @@ function SelfExperience({ preview = false }: { preview?: boolean }) {
     else reorder.mutate({ ids: sorted.map((w) => w.id) });
   }
   return (
-    <main className="self-flow">
+    <main className={`self-flow${preview ? "" : " self-photo"}`}>
       <nav className="self-nav" aria-label="Digital Self navigation">
         <Link to="/" className="self-logo">
-          MESH®
+          MESH<span className="mesh-logo-symbol">®</span>
         </Link>
         <span className="self-nav-center">YOUR CREATIVITY. YOUR IDENTITY.</span>
         <div>
@@ -159,17 +169,15 @@ function SelfExperience({ preview = false }: { preview?: boolean }) {
             {preview
               ? "A SPACE FOR YOUR CREATIVE LIFE"
               : p
-                ? `DIGITAL SELF / ${String(p.id).padStart(4, "0")}`
+                ? "DIGITAL SELF / 00001"
                 : "YOUR FIRST CHAPTER"}
           </span>
-          <h1>
-            Your work.
-            <br />
-            <em>Your world.</em>
-          </h1>
+          <h1>Your identity, expressed through your work.</h1>
         </div>
         <div className="self-identity-summary">
-          <span className="self-identity-dot" />
+          <button className="self-profile-photo-button" aria-label="Update profile picture" onClick={() => preview ? navigate("/join") : setIdentity(true)}>
+            <ProfilePhoto name={p?.name ?? session?.user.name ?? "You"} url={p?.avatarUrl} />
+          </button>
           <div>
             <span>
               {preview
@@ -191,6 +199,20 @@ function SelfExperience({ preview = false }: { preview?: boolean }) {
           </button>
         </div>
       </div>
+      {!preview && <section className="self-connected-portfolios" aria-label="Your connected portfolios">
+        <div className="self-connections-heading">
+          <div>
+            <span className="self-eyebrow">YOUR CONNECTED PORTFOLIOS</span>
+            <h2>Connect your digital self.</h2>
+            <p>Connect your work across platforms, from Instagram to Vimeo and beyond.</p>
+          </div>
+          <button className="self-connections-edit" onClick={() => p ? setConnections(true) : setIdentity(true)}>
+            {p?.portfolioLinks.length ? "Edit connections" : "Add connection"}
+            {p?.portfolioLinks.length ? <Pencil size={15} /> : <Plus size={16} />}
+          </button>
+        </div>
+        {p?.portfolioLinks.length ? <PortfolioLinks links={p.portfolioLinks} embeds /> : <p className="self-connections-empty">No websites linked yet. Add a profile, portfolio or featured piece. Your work can stay where it is.</p>}
+      </section>}
       {error && <Notice error>{error}</Notice>}
       {!preview && works.error && <Notice error>{works.error.message}</Notice>}
       <SelfGallery works={myWorks} onAdd={add} onSelect={setActive} onOpen={setEditing} />
@@ -244,12 +266,27 @@ function SelfExperience({ preview = false }: { preview?: boolean }) {
       {(reorder.error || remove.error) && (
         <Notice error>{reorder.error?.message ?? remove.error?.message}</Notice>
       )}
+      <section className="self-process" aria-labelledby="self-process-heading">
+        <div className="self-process-intro">
+          <span className="self-eyebrow">BEYOND THE FINISHED WORK</span>
+          <h2 id="self-process-heading">What creators could share on MESH</h2>
+          <p>
+            Your Digital Self can become more than a static profile or portfolio:
+            a living record of your creativity.
+          </p>
+        </div>
+        <ProcessChapters preview={preview} canSave={!!p} onIdentity={() => setIdentity(true)} />
+        <p className="self-process-statement">
+          <span>The finished work proves what you made.</span>
+          <strong>The process reveals why it’s yours.</strong>
+        </p>
+      </section>
       <div className="self-bottom">
         <span>
           {String(myWorks.length).padStart(2, "0")} CREATIONS <i>/</i> ONE DIGITAL SELF
         </span>
         <p>
-          A home for what you make.
+          Your own space.
           <br />A connection to who you are.
         </p>
         {p && (
@@ -266,9 +303,9 @@ function SelfExperience({ preview = false }: { preview?: boolean }) {
       {identity && (
         <IdentityDialog
           onClose={() => setIdentity(false)}
-          afterSave={!p ? () => navigate("/create?from=self") : undefined}
         />
       )}
+      {connections && p && <ConnectionsDialog profile={p} onClose={() => setConnections(false)} />}
       {editing && (
         <WorkDialog
           key={editing.id}

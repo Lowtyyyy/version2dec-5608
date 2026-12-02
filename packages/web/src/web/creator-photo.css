@@ -1,0 +1,142 @@
+/* Join/sign-in, Explore and private creator routes; scope is set in Pages. */
+#mesh-site.creator-photo {
+  --ink: #fff9ec;
+  --paper: #101c29;
+  --line: #fff9ec4d;
+  --muted: #d1dae2;
+  --cobalt: #b8d6ff;
+  display: block;
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  color: var(--ink);
+  background: var(--paper);
+}
+.creator-photo::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #071320bd, #071320b3 45%, #071320cc),
+    url("/images/mesh-self-aura.jpg") center / cover no-repeat;
+}
+.creator-photo header,
+.creator-photo footer { background: transparent; border-color: var(--line); }
+.creator-photo footer { color: #fff9ec; }
+.creator-photo .footer-bottom { border-color: var(--line); }
+.creator-photo header nav.open { background: #101c29f5; }
+.creator-photo .button,
+.creator-photo .nav-join { background: #fff9ec; color: #101c29; border-color: #fff9ec; }
+.creator-photo .button:hover,
+.creator-photo .nav-join:hover { background: #e5e9f0; }
+.creator-photo .page-intro,
+.creator-photo .form-note,
+.creator-photo .publish-philosophy p,
+.creator-photo .upload-zone p,
+.creator-photo .upload-zone > button > span,
+.creator-photo .message-header time { color: #e1e4e6; }
+.creator-photo form input:not([type="checkbox"]),
+.creator-photo form select,
+.creator-photo form textarea { background: #101c29b8; color: #fff9ec; border-color: #fff9ec80; color-scheme: dark; }
+.creator-photo input::placeholder,
+.creator-photo textarea::placeholder { color: #c0cad4; opacity: 1; }
+.creator-photo select option { background: #101c29; color: #fff9ec; }
+.creator-photo form input:focus,
+.creator-photo form textarea:focus,
+.creator-photo form select:focus { border-color: #b8d6ff; outline: 1px solid #b8d6ff; }
+.creator-photo form input[type="checkbox"] { accent-color: #b8d6ff; }
+.creator-photo .upload-zone { background: #101c29b8; border-color: #fff9ec80; }
+.creator-photo .upload-zone.dragging { background: #28435bd9; border-color: #b8d6ff; }
+.creator-photo .upload-remove { background: #fff9ec; color: #101c29; }
+.creator-photo .file-bar,
+.creator-photo .message-list article { background: #101c29d9; }
+.creator-photo a:focus-visible,
+.creator-photo button:focus-visible { outline-color: #b8d6ff; }
+.creator-photo .notice { background: #101c29e6; color: #fff9ec; border-color: #fff9ec80; }
+.creator-photo .notice.error { color: #ffccc4; border-color: #ffb9ad; }
+
+/* Empty inbox panel uses the same lime as the logo symbol. */
+.creator-photo .messages .empty {
+  background: var(--mesh-logo-symbol-color);
+  color: #101c29;
+}
+.creator-photo .messages .empty p { color: #101c29; }
+.creator-photo .messages .empty .button {
+  background: #101c29;
+  color: #fff9ec;
+  border-color: #101c29;
+}
+.creator-photo .messages .empty .button:hover { background: #28435b; }
+.creator-photo .messages .empty .button:focus-visible { outline-color: #101c29; }
+
+/* Join uses the same continuous Aura backdrop, including logged-out forms. */
+.creator-photo .auth-visual { background: transparent; }
+.creator-photo .auth-visual-portrait::after { display: none; }
+.creator-photo .auth-visual > div { color: #fff9ec; }
+.creator-photo .auth-form > p,
+.creator-photo .auth-form .check-label,
+.creator-photo .auth-form .or { color: #e1e4e6; }
+.creator-photo .auth-form .view-tabs button.selected { color: #101c29; }
+.creator-photo .auth-form .view-tabs button:not(.selected):hover { background: #fff9ec26; }
+
+/* Discovery keeps its real media and rail over the continuous photograph. */
+.creator-photo .explore .explore-heading p,
+.creator-photo .explore .results-bar,
+.creator-photo .explore .creator-filters > span,
+.creator-photo .explore .arc-hint,
+.creator-photo .explore .arc-selection p,
+.creator-photo .explore .collection-note,
+.creator-photo .explore .creator-placeholder p,
+.creator-photo .explore .empty p,
+.creator-photo .explore .portfolio-player-consent > span { color: #e1e4e6; }
+.creator-photo .explore .view-tabs button.selected { color: #101c29; }
+.creator-photo .explore .view-tabs button:not(.selected):hover,
+.creator-photo .explore .categories button:hover,
+.creator-photo .explore .arc-transport button:hover:not(:disabled),
+.creator-photo .explore .portfolio-links a:hover { background: #fff9ec26; }
+.creator-photo .explore .search { border-color: #fff9ec80; }
+.creator-photo .explore .search input { color: #fff9ec; color-scheme: dark; }
+.creator-photo .explore .search:focus-within { border-color: #b8d6ff; outline: 1px solid #b8d6ff; outline-offset: 3px; }
+.creator-photo .explore .creator-filters select { background: #101c29b8; color: #fff9ec; border-color: #fff9ec80; color-scheme: dark; }
+.creator-photo .explore .creator-filters select:focus-visible { outline: 2px solid #b8d6ff; outline-offset: 2px; }
+.creator-photo .explore .results-bar input { accent-color: #b8d6ff; }
+.creator-photo .explore .arc-stage::after { background: none; }
+.creator-photo .explore .arc-card { background: #101c29d9; border-color: #fff9ec4d; }
+.creator-photo .explore .creator-placeholder,
+.creator-photo .explore .profile-photo,
+.creator-photo .explore .audio-art,
+.creator-photo .explore .portfolio-player { background: #101c29d9; }
+.creator-photo .explore .empty { background: #101c2980; border: 1px solid var(--line); }
+.creator-photo .explore .arc-transport button,
+.creator-photo .explore .portfolio-links a { border-color: #fff9ec80; }
+
+/* Dialogs are native top-layer surfaces, scoped to the real Digital Self only. */
+.self-photo .self-dialog {
+  --ink: #fff9ec;
+  --paper: #101c29;
+  --line: #fff9ec4d;
+  --cobalt: #b8d6ff;
+  color: #fff9ec;
+  border-color: #fff9ec66;
+  color-scheme: dark;
+  background: linear-gradient(#071320d9, #071320e6),
+    url("/images/mesh-self-aura.jpg") center / cover no-repeat;
+}
+.self-photo .self-dialog::backdrop { background: #07132080; backdrop-filter: blur(8px); }
+.self-photo .self-dialog .self-dialog-top,
+.self-photo .self-dialog p,
+.self-photo .self-dialog label { color: #e1e4e6; }
+.self-photo .self-dialog input,
+.self-photo .self-dialog select,
+.self-photo .self-dialog textarea { background: #101c29b8; color: #fff9ec; border-color: #fff9ec80; }
+.self-photo .self-dialog input::placeholder,
+.self-photo .self-dialog textarea::placeholder { color: #c0cad4; }
+.self-photo .self-dialog select option { background: #101c29; color: #fff9ec; }
+.self-photo .self-dialog .self-primary { background: #fff9ec; color: #101c29; }
+.self-photo .self-dialog .self-primary:hover { background: #e5e9f0 !important; }
+.self-photo .self-dialog .profile-photo-buttons button,
+.self-photo .self-dialog .portfolio-add,
+.self-photo .self-dialog .self-local-upload { border-color: #fff9ec80; }
+.self-photo .self-dialog .avatar-crop-size input { background: transparent; }
+.self-photo .self-dialog .notice { background: #101c29e6; color: #ffccc4; }

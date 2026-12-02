@@ -1,4 +1,7 @@
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
+import type { PortfolioLink } from "../../shared/portfolio";
+import type { ProcessBlock } from "../../shared/process";
 export * from "./auth-schema";
 export const profiles = sqliteTable("profiles", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -8,6 +11,8 @@ export const profiles = sqliteTable("profiles", {
   disciplines: text("disciplines").notNull(),
   bio: text("bio").notNull(),
   available: text("available").notNull(),
+  avatarAsset: text("avatar_asset").notNull().default(""),
+  portfolioLinks: text("portfolio_links", { mode: "json" }).$type<PortfolioLink[]>().notNull().default(sql`'[]'`),
   demo: integer("demo", { mode: "boolean" }).notNull().default(false),
 });
 export const creations = sqliteTable("creations", {
@@ -45,4 +50,11 @@ export const requests = sqliteTable("requests", {
   kind: text("kind").notNull(),
   message: text("message").notNull(),
   createdAt: text("created_at").notNull(),
+});
+export const processChapters = sqliteTable("process_chapters", {
+  id: text("id").primaryKey(),
+  profileId: integer("profile_id").notNull().references(() => profiles.id),
+  topic: integer("topic").notNull(),
+  blocks: text("blocks", { mode: "json" }).$type<ProcessBlock[]>().notNull(),
+  updatedAt: text("updated_at").notNull(),
 });

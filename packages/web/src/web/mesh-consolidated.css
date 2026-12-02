@@ -6,7 +6,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.93fr);
   grid-template-rows: minmax(0, 1fr) auto;
   align-items: center;
   gap: 28px 5vw;
@@ -52,13 +52,24 @@
 .mesh-new-intro h1 span {
   color: #a7bbff;
 }
+.mesh-new-theme,
+.mesh-new-themes small {
+  display: block;
+}
+.mesh-new-themes small {
+  margin-top: 5px;
+  letter-spacing: normal;
+}
+.mesh-new-themes small + .mesh-new-theme {
+  margin-top: clamp(12px, 1.5vw, 24px);
+}
 .mesh-new-manifesto {
   position: relative;
   z-index: 1;
   margin: 0;
   max-width: 710px;
-  padding: 0 0 0 clamp(20px, 2.5vw, 40px);
-  border-left: 1px solid #5a79d6;
+  padding: 0 clamp(20px, 2.5vw, 40px) 0 0;
+  border-right: 1px solid #5a79d6;
 }
 .mesh-new-promise {
   font-size: clamp(25px, 2.6vw, 38px);
@@ -182,7 +193,9 @@
     font-size: clamp(58px, 14vw, 91px);
   }
   .mesh-new-manifesto {
-    padding-left: 20px;
+    padding: 0 0 0 20px;
+    border-right: 0;
+    border-left: 1px solid #5a79d6;
   }
   .mesh-new-promise {
     font-size: clamp(25px, 7vw, 34px);

@@ -4,6 +4,8 @@ import { ArrowUpRight, MapPin } from "lucide-react";
 import { useProfile, useCreations } from "../queries/creative";
 import { ArtCard, Loading, Notice, number } from "../components/shared";
 import { RequestDialog } from "../components/request-dialog";
+import { ProfilePhoto, PortfolioLinks } from "../components/profile-presence";
+import { PublicProcess } from "../components/process-chapters";
 export default function Creator() {
   const { id } = useParams<{ id: string }>();
   const profile = useProfile(Number(id));
@@ -25,7 +27,9 @@ export default function Creator() {
         <span>{p.demo ? "ILLUSTRATIVE DEMO PROFILE" : "INDEPENDENT CREATIVE"}</span>
       </div>
       <div className="creator-heading">
-        <div>
+        <div className="creator-public-identity">
+          <ProfilePhoto name={p.name} url={p.avatarUrl} />
+          <div>
           <h1>
             {p.name}
             <span>✳</span>
@@ -35,6 +39,7 @@ export default function Creator() {
             <MapPin size={13} />
             {p.location}
           </span>
+          </div>
         </div>
         <div>
           <div className="creator-stats">
@@ -65,6 +70,7 @@ export default function Creator() {
           <span className="form-note">No human verification claimed.</span>
         </div>
       </div>
+      {p.portfolioLinks.length > 0 && <section className="creator-connected-portfolios" aria-label={`${p.name}'s connected portfolios`}><span className="eyebrow">CONNECTED PORTFOLIOS</span><PortfolioLinks links={p.portfolioLinks} embeds /></section>}
       <div className="results-bar">
         <span>CREATIONS / {creations.length}</span>
         <span>MADE BY {p.name.toUpperCase()}</span>
@@ -78,8 +84,9 @@ export default function Creator() {
           ))}
         </div>
       ) : (
-        <Notice>This creator’s first work is on its way.</Notice>
+        <Notice>{p.portfolioLinks.length ? "Explore this creator’s connected portfolios above. No creations have been uploaded to Mesh yet." : "This creator’s first work is on its way."}</Notice>
       )}
+      <PublicProcess profileId={p.id} />
       {p.demo && (
         <p className="collection-note">
           Fictional creator with illustrative source artwork. Statistics reflect demo records; no

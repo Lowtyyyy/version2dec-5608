@@ -1,0 +1,36 @@
+/* Digital Self shares Explore's paper-and-ink palette. */
+.self-flow, .self-dialog { background: var(--paper); color: var(--ink); }
+.self-flow .self-nav, .self-flow .self-gallery-controls, .self-flow .self-bottom, .self-flow .self-order-actions { border-color: var(--line); }
+.self-flow .self-nav-center,
+.self-flow .self-eyebrow,
+.self-flow .self-identity-summary p,
+.self-flow .self-gallery-controls,
+.self-flow .self-current-work p,
+.self-flow .self-order-actions,
+.self-flow .self-bottom > span,
+.self-flow .self-bottom p,
+.self-flow .self-slot-number,
+.self-flow .self-slot-caption small,
+.self-dialog .self-dialog-top,
+.self-dialog p,
+.self-dialog label { color: #64675c; }
+.self-flow .self-nav-pill, .self-flow .self-circle { border-color: #b8bbad; }
+.self-flow .self-preview-notice { background: #e8e9e0; color: #3e4d72; }
+.self-flow .self-gallery-orbit { border-color: #2449a026; box-shadow: none; }
+.self-flow .self-flow-card { border-color: #b8bdad; background: #e4e6db; }
+.self-flow .self-flow-card.is-focused { border-color: var(--cobalt); }
+.self-flow .self-empty-card { background: linear-gradient(145deg, #edeee6, #e4e7da); border-color: #a4ad91; color: var(--ink); }
+.self-flow .self-slot-plus { border-color: #aeb69e; }
+.self-flow .self-card-caption { color: #fff9ec; }
+.self-flow .self-flow-card .audio-art { background: #e3e7dc; color: var(--ink); }
+.self-flow .self-transport i, .self-flow .self-gallery-hint span, .self-flow .self-bottom i { color: #757a68; }
+.self-flow .self-primary, .self-dialog .self-primary { background: var(--ink); color: var(--paper); }
+.self-flow .self-primary:hover, .self-dialog .self-primary:hover { background: #33362c !important; }
+.self-flow .self-remove { color: #923e33; }
+.self-flow button:focus-visible, .self-flow a:focus-visible, .self-dialog button:focus-visible, .self-gallery:focus-visible { outline-color: var(--cobalt); }
+.self-dialog { border-color: #b9bfab; margin: auto; inset: 0; }
+.self-dialog::backdrop { background: #11111080; backdrop-filter: blur(8px); }
+.self-dialog input, .self-dialog select, .self-dialog textarea { background: transparent; color: var(--ink); border-color: #bfc4b4; }
+.self-dialog input:focus, .self-dialog textarea:focus, .self-dialog select:focus { outline-color: var(--cobalt); }
+.self-dialog .self-local-upload { border-color: #a1ae90; }
+.self-flow .portfolio-player-consent button { background: var(--ink); color: var(--paper); }

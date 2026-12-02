@@ -1,0 +1,59 @@
+/* First-page-only trial. Paper dialogs and public pages remain unchanged. */
+.self-flow.self-photo {
+  position: relative;
+  isolation: isolate;
+  background: #101c29;
+  color: #fff9ec;
+}
+.self-photo::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #071320bd, #071320b3 45%, #071320cc),
+    url("/images/mesh-self-aura.jpg") center / cover no-repeat;
+}
+.self-photo .self-nav,
+.self-photo .self-gallery-controls,
+.self-photo .self-bottom,
+.self-photo .self-order-actions,
+.self-photo .self-connected-portfolios,
+.self-photo .self-connections-empty { border-color: #fff9ec4d; }
+.self-photo .self-nav-center,
+.self-photo .self-eyebrow,
+.self-photo .self-identity-summary p,
+.self-photo .self-gallery-controls,
+.self-photo .self-current-work p,
+.self-photo .self-order-actions,
+.self-photo .self-bottom > span,
+.self-photo .self-bottom p,
+.self-photo .self-connections-heading p,
+.self-photo .self-connections-empty,
+.self-photo .self-slot-number,
+.self-photo .self-slot-caption small { color: #e1e4e6; }
+.self-photo .self-nav-pill,
+.self-photo .self-circle,
+.self-photo .self-connections-edit,
+.self-photo .self-connected-portfolios .portfolio-links a { border-color: #fff9ec80; }
+.self-photo .self-connections-edit:hover,
+.self-photo .self-connected-portfolios .portfolio-links a:hover { background: #fff9ec18; }
+.self-photo .self-gallery-orbit { border-color: #fff9ec26; }
+.self-photo .self-flow-card { border-color: #fff9ec66; background: #101c29; }
+.self-photo .self-flow-card.is-focused { border-color: #fff9ec; }
+.self-photo .self-empty-card { background: #101c29b8; border-color: #fff9ec80; color: #fff9ec; }
+.self-photo .self-slot-plus { border-color: #fff9ec80; }
+.self-photo .self-flow-card .audio-art { background: #142739; color: #fff9ec; }
+.self-photo .self-transport i,
+.self-photo .self-gallery-hint span,
+.self-photo .self-bottom i { color: #c0cad4; }
+.self-photo .self-primary { background: #fff9ec; color: #101c29; }
+.self-photo .self-primary:hover { background: #e5e9f0 !important; }
+.self-photo .self-remove { color: #ffb9ad; }
+.self-photo button:focus-visible,
+.self-photo a:focus-visible,
+.self-photo .self-gallery:focus-visible { outline-color: #b8d6ff; }
+.self-photo .self-connected-portfolios .portfolio-player { background: #101c29d9; border-color: #fff9ec4d; }
+.self-photo .self-connected-portfolios .portfolio-player-consent > span { color: #e1e4e6; }
+.self-photo .self-connected-portfolios .portfolio-player-consent button { background: #fff9ec; color: #101c29; }
+.self-photo .self-connected-portfolios .portfolio-player > a { border-color: #fff9ec4d; }

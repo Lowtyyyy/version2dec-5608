@@ -1,0 +1,61 @@
+/* Creative-process invitation: editorial, not another publishing control. */
+.self-flow .self-process {
+  margin: 80px 6vw 64px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 48px;
+}
+.self-process-intro h2 {
+  max-width: 520px;
+  margin: 18px 0 24px;
+  font-size: clamp(30px, 3.4vw, 50px);
+  font-weight: 400;
+  letter-spacing: -.04em;
+  line-height: 1.08;
+}
+.self-process-intro p {
+  max-width: 390px;
+  font-size: 17px;
+  line-height: 1.6;
+  margin: 0;
+}
+.self-process-statement {
+  grid-column: 1 / -1;
+  margin: 0;
+  max-width: 1000px;
+  font-size: clamp(26px, 3.3vw, 48px);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+.self-process-statement span, .self-process-statement strong { display: block; }
+.self-process-statement span { font-weight: 400; }
+.self-process-statement strong { font-weight: 600; margin-top: 6px; }
+@media (max-width: 700px) {
+  .self-flow .self-process {
+    margin: 56px 6vw 44px;
+    padding-top: 24px;
+    row-gap: 32px;
+  }
+  .self-process-intro h2 { max-width: 360px; }
+}
+.self-process .process-guide { margin-bottom: 4px; }
+.self-process .self-gallery-controls { margin-inline: 0; }
+.self-process .self-gallery-orbit { width: 100%; left: 0; }
+.self-photo .process-rail-card {
+  background: linear-gradient(150deg, #253b4e, #111d2c 74%);
+  color: #fff9ec;
+}
+.process-rail-card .self-slot-number { color: #4f5942; }
+.self-photo .process-rail-card .self-slot-number { color: var(--mesh-logo-symbol-color, #c8ff35); }
+.process-rail-card .self-slot-caption {
+  inset-inline: 20px;
+  font: 400 clamp(22px, 2.4vw, 34px)/1.06 "Mesh Urbanist", Arial, sans-serif;
+  letter-spacing: -.035em;
+}
+.process-selected { max-width: 850px; margin: 22px auto 0; }
+.process-panel-heading { display: flex; align-items: baseline; gap: 14px; padding: 18px 0; }
+.process-panel-heading h3 { margin: 0; font: inherit; scroll-margin: 24px; }
+.process-panel-heading h3:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.self-process .self-gallery-section { overflow-x: clip; }

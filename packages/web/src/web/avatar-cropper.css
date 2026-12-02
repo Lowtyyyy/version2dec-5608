@@ -1,0 +1,13 @@
+.avatar-cropper { margin: 20px 0; padding: 20px 0; border-top: 1px solid var(--line); }
+.avatar-cropper h3 { font-size: 26px; margin-bottom: 12px; }
+.self-dialog .avatar-cropper p { font-size: 12px; line-height: 1.6; }
+.avatar-crop-stage { position: relative; margin: 18px auto; max-width: 100%; overflow: hidden; background: #e4e4dc; isolation: isolate; }
+.avatar-crop-stage > img { width: 100%; height: 100%; display: block; object-fit: fill; user-select: none; pointer-events: none; }
+.self-dialog .avatar-crop-circle { position: absolute; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 2000px #11111080; padding: 0; background: transparent; color: white; cursor: grab; touch-action: none; display: grid; place-items: center; }
+.self-dialog .avatar-crop-circle:active { cursor: grabbing; }
+.avatar-crop-circle svg { padding: 2px; border-radius: 50%; background: #11111070; pointer-events: none; }
+.self-dialog .avatar-crop-circle:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+.self-dialog .avatar-crop-size input { border: 0; padding: 0; min-height: 32px; accent-color: var(--ink); }
+.avatar-crop-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
+.self-dialog .avatar-crop-actions > button:last-child { padding: 10px; font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
+.self-dialog .avatar-crop-note { font-size: 11px; }

@@ -8,23 +8,17 @@ import { authed } from "../middleware/auth";
 import { db } from "../database";
 import { profiles, creations, requests } from "../database/schema";
 import { s3 } from "../lib/s3";
-const categories = [
-  "ART",
-  "DESIGN",
-  "PHOTOGRAPHY",
-  "MUSIC",
-  "VIDEO",
-  "3D",
-  "AI",
-  "FASHION",
-  "OTHER",
-] as const;
+import { portfolioLinkSchema } from "../../shared/portfolio";
+import { profileMedia, publicProfile, validateAvatar } from "./profile-media";
+import { creationCategories as categories } from "../../shared/categories";
 const profileInput = z.object({
   name: z.string().trim().min(2).max(60),
   location: z.string().trim().min(2).max(100),
   disciplines: z.string().trim().min(2).max(120),
   bio: z.string().trim().max(1200),
   available: z.string().max(200),
+  avatarAsset: z.string().max(512).optional(),
+  portfolioLinks: z.array(portfolioLinkSchema).max(12).optional(),
 });
 const assetUrl = async (asset: string) =>
   asset.startsWith("/")
@@ -33,6 +27,7 @@ const assetUrl = async (asset: string) =>
         expiresIn: 3600,
       });
 export const creative = {
+  ...profileMedia,
   list: base.handler(async () => {
     const rows = await db
       .select({ creation: creations, creator: profiles })
@@ -43,12 +38,12 @@ export const creative = {
     return Promise.all(
       rows.map(async (r) => ({
         ...r.creation,
-        creator: r.creator,
+        creator: publicProfile(r.creator),
         url: await assetUrl(r.creation.asset),
       })),
     );
   }),
-  creators: base.handler(() => db.select().from(profiles)),
+  creators: base.handler(async () => (await db.select().from(profiles)).map(publicProfile)),
   detail: base.input(z.object({ id: z.number().int().positive() })).handler(async ({ input }) => {
     const [r] = await db
       .select({ creation: creations, creator: profiles })
@@ -56,16 +51,16 @@ export const creative = {
       .innerJoin(profiles, eq(creations.profileId, profiles.id))
       .where(and(eq(creations.id, input.id), eq(creations.hidden, false)));
     if (!r) throw new ORPCError("NOT_FOUND");
-    return { ...r.creation, creator: r.creator, url: await assetUrl(r.creation.asset) };
+    return { ...r.creation, creator: publicProfile(r.creator), url: await assetUrl(r.creation.asset) };
   }),
   profile: base.input(z.object({ id: z.number().int().positive() })).handler(async ({ input }) => {
     const [p] = await db.select().from(profiles).where(eq(profiles.id, input.id));
     if (!p) throw new ORPCError("NOT_FOUND");
-    return p;
+    return publicProfile(p);
   }),
   mine: authed.handler(async ({ context }) => {
     const [p] = await db.select().from(profiles).where(eq(profiles.userId, context.user.id));
-    return p ?? null;
+    return p ? publicProfile(p) : null;
   }),
   myWorks: authed.handler(async ({ context }) => {
     const [p] = await db.select().from(profiles).where(eq(profiles.userId, context.user.id));
@@ -75,7 +70,7 @@ export const creative = {
       .from(creations)
       .where(and(eq(creations.profileId, p.id), eq(creations.hidden, false)))
       .orderBy(asc(creations.position), desc(creations.id));
-    return Promise.all(rows.map(async (w) => ({ ...w, creator: p, url: await assetUrl(w.asset) })));
+    return Promise.all(rows.map(async (w) => ({ ...w, creator: publicProfile(p), url: await assetUrl(w.asset) })));
   }),
   editWork: authed
     .input(
@@ -137,19 +132,22 @@ export const creative = {
     }),
   saveProfile: authed.input(profileInput).handler(async ({ context, input }) => {
     const [old] = await db.select().from(profiles).where(eq(profiles.userId, context.user.id));
+    if (input.avatarAsset !== undefined && input.avatarAsset !== old?.avatarAsset) {
+      await validateAvatar(input.avatarAsset, context.user.id);
+    }
     if (old) {
       const [p] = await db
         .update(profiles)
         .set(input)
         .where(eq(profiles.userId, context.user.id))
         .returning();
-      return p;
+      return publicProfile(p);
     }
     const [p] = await db
       .insert(profiles)
       .values({ ...input, userId: context.user.id })
       .returning();
-    return p;
+    return publicProfile(p);
   }),
   presign: authed
     .input(

@@ -330,7 +330,7 @@ export default function MeshExperience() {
         </div>
       </section>
       <footer className="mesh-footer">
-        <span>MESH✳</span>
+        <span>MESH<span className="mesh-logo-symbol">✳</span></span>
         <p>A network of people, ideas and possibilities.</p>
         <span>VISUAL PROTOTYPE / NO LIVE TRANSACTIONS</span>
       </footer>
@@ -719,7 +719,7 @@ export function Opening({
         </div>
         {prologue}
         <nav className="heat-nav" aria-label="Opening navigation">
-          <button onClick={() => scrollTo("entrance")}>MESH™</button>
+          <button onClick={() => scrollTo("entrance")}>MESH<span className="mesh-logo-symbol">™</span></button>
           <div>
             <button onClick={() => scrollTo("universe")}>EXPLORE</button>
             <button onClick={start}>OWN</button>
@@ -733,7 +733,7 @@ export function Opening({
           onClick={() => scrollTo("universe")}
         >
           {prologue && <span className="heat-enter-label">enter the</span>}
-          mesh<span className="heat-trademark">™</span>
+          mesh<span className="heat-trademark mesh-logo-symbol">™</span>
         </button>
         {!prologue && (
           <button className="heat-caption" onClick={() => scrollTo("universe")}>

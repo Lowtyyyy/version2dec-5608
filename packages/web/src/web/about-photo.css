@@ -1,0 +1,42 @@
+/* Why we exist: original supplied photograph, isolated from other routes. */
+#mesh-site.about-photo {
+  --ink: #fff9ec;
+  --paper: #16171b;
+  --line: #fff9ec4d;
+  --muted: #e1e4e6;
+  display: block;
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  color: var(--ink);
+  background: var(--paper);
+}
+.about-photo::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #101017b3, #101017b8 50%, #101017c4),
+    url("/images/mesh-about-tactile.jpg") center / cover no-repeat;
+}
+.about-photo header,
+.about-photo footer,
+.about-photo .about-hero,
+.about-photo .product-notes,
+.about-photo .closing { background: transparent; color: #fff9ec; border-color: var(--line); }
+.about-photo .footer-bottom { border-color: var(--line); }
+.about-photo .about-hero h1 { font-size: clamp(36px, 5.6vw, 82px); line-height: 1.08; }
+.about-photo header nav.open { background: #16171bf5; }
+.about-photo .about-hero .page-kicker,
+.about-photo .about-intro p,
+.about-photo .editorial-side p,
+.about-photo .principle > span,
+.about-photo .principle p,
+.about-photo .product-notes p { color: #e1e4e6; }
+.about-photo .button,
+.about-photo .nav-join { background: #fff9ec; color: #16171b; border-color: #fff9ec; }
+.about-photo .button:hover,
+.about-photo .nav-join:hover { background: #e5e9f0; }
+.about-photo a:focus-visible,
+.about-photo button:focus-visible { outline-color: var(--mesh-logo-symbol-color); }

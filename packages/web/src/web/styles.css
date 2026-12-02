@@ -1561,6 +1561,18 @@ footer {
   filter: brightness(0.7);
   object-position: 47% 50%;
 }
+.auth-visual-portrait img { filter: none; object-position: 50% 40%; }
+.auth-visual-portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, #0005 65%, #000c);
+  pointer-events: none;
+}
+.auth-visual-portrait > div { z-index: 1; }
+@media (max-width: 800px) {
+  .auth-layout .auth-visual-portrait { height: min(150vw, 600px); }
+}
 .auth-visual > div {
   position: absolute;
   bottom: 65px;
@@ -1862,6 +1874,7 @@ form input[type="checkbox"] {
 }
 .publish-philosophy p {
   grid-column: 2;
+  margin-top: 20px;
   font-size: 12px;
   color: #7d856b;
   max-width: 330px;

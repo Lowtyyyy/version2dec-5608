@@ -26,6 +26,7 @@
 .mesh-new-landing,
 .mesh-new-intro h1,
 .mesh-new-promise,
+.mesh-new-asset-copy,
 .mesh-new-manifesto h2,
 .mesh-new-invitation p,
 .mesh-new-invitation p:nth-child(2),
@@ -49,7 +50,7 @@
 }
 .mesh-prologue-line em {
   font-size: 1em;
-  font-weight: 600;
+  font-weight: inherit;
   text-transform: uppercase;
 }
 .mesh-prologue-line:nth-child(3) { margin-top: .85em; }
@@ -61,7 +62,9 @@
 .mesh-new-intro h1 { font-weight: 400; font-size: clamp(62px, 7.4vw, 115px); letter-spacing: -.045em; }
 .mesh-new-intro h1 span { font-style: normal; }
 .mesh-new-promise { font-weight: 400; font-size: clamp(25px, 2.5vw, 36px); line-height: 1.2; }
-.mesh-new-manifesto h2 { font-size: clamp(20px, 1.8vw, 27px); font-weight: 500; }
+.mesh-new-manifesto h2,
+.mesh-new-asset-copy { font-size: clamp(20px, 1.8vw, 27px); font-weight: 500; }
+.mesh-new-asset-copy { max-width: 600px; line-height: 1.25; letter-spacing: -.025em; margin: 0 0 18px; }
 .mesh-new-human { font-size: 17px; line-height: 1.5; }
 .mesh-new-invitation p:first-child { font-size: 17px; line-height: 1.5; }
 .mesh-new-invitation p:nth-child(2) { font-size: 12px; letter-spacing: .035em; }
@@ -80,7 +83,8 @@
 @media (max-width: 800px) {
   .mesh-new-intro h1 { font-size: clamp(51px, 13.1vw, 86px); }
   .mesh-new-promise { font-size: 24px; }
-  .mesh-new-manifesto h2 { font-size: 18px; }
+  .mesh-new-manifesto h2,
+  .mesh-new-asset-copy { font-size: 18px; }
   .mesh-new-human { font-size: 15px; }
   .mesh-new-invitation p:first-child { font-size: 15px; }
   .mesh-new-invitation p:nth-child(2) { font-size: 11px; }

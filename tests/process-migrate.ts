@@ -1,0 +1,10 @@
+import { db } from "../packages/web/src/api/database";
+import { createRequire } from "node:module";
+const require = createRequire(new URL("../packages/web/package.json", import.meta.url));
+const { sql } = require("drizzle-orm");
+const tables = ["profiles", "creations", "requests", "user", "session", "account", "verification"];
+const before = await Promise.all(tables.map(t => db.all(sql.raw(`SELECT * FROM "${t}" ORDER BY rowid`))));
+await db.run(sql`CREATE TABLE IF NOT EXISTS process_chapters (id TEXT PRIMARY KEY NOT NULL, profile_id INTEGER NOT NULL REFERENCES profiles(id), topic INTEGER NOT NULL CHECK(topic BETWEEN 0 AND 4), blocks TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(profile_id, topic))`);
+const after = await Promise.all(tables.map(t => db.all(sql.raw(`SELECT * FROM "${t}" ORDER BY rowid`))));
+if (JSON.stringify(before) !== JSON.stringify(after)) throw new Error("Existing data changed");
+console.log("Additive process_chapters table ready; existing profile/work/inquiry/auth rows unchanged.");

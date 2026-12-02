@@ -12,9 +12,7 @@ function MessagesContent() {
         <span>HUMAN TO HUMAN</span>
       </div>
       <h1>
-        Conversations.
-        <br />
-        <span className="muted">Possibilities.</span>
+        Let's do what humans do best: talk to each other.
       </h1>
       <p className="page-intro">License requests and collaboration briefs, all in one place.</p>
       {q.isLoading ? (

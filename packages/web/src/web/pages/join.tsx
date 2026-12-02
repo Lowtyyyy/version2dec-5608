@@ -67,14 +67,11 @@ export default function Join() {
   }
   return (
     <main className="auth-layout">
-      <div className="auth-visual">
-        <img src="/images/chrome.jpg" alt="Experimental digital art" />
+      <div className="auth-visual auth-visual-portrait">
         <div>
           <span className="eyebrow">YOUR CREATIVITY IS THE BEGINNING.</span>
           <h2>
-            Make something
-            <br />
-            and make it YOURS
+            Bring your work together and own your digital identity.
           </h2>
           <p className="auth-art-caption">
             Whether you create with AI, a camera, a brush or a combination of tools, you decide how
@@ -87,9 +84,9 @@ export default function Join() {
         <h1>
           {mode === "join" ? (
             <>
-              Your space.
+              Your digital self
               <br />
-              Your terms.
+              starts here.
             </>
           ) : (
             <>
@@ -103,9 +100,11 @@ export default function Join() {
           {mode === "join" ? (
             <>
               We're just getting started. Join the first creators helping shape a future where human
-              creativity is protected, recognised and valued.
+              creativity is protected, recognised and valued. MESH is at an early stage, and your
+              participation helps us turn that ambition into reality.
               <br />
-              <strong>As a founding creator, you'll enjoy free membership for life.</strong>
+              <strong>Join MESH as a founding creator and get free founder membership for life.</strong>{" "}
+              Help shape the platform from day one.
             </>
           ) : (
             "Sign in to your creative life."

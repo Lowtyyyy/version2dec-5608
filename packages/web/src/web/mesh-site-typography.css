@@ -1,0 +1,18 @@
+/* One font across all Mesh routes, including legacy component styles.
+   Keep platform-provided feedback and badge typography outside this scope. */
+:root {
+  --mesh-font-family: "Mesh Urbanist", Arial, sans-serif;
+  font-family: var(--mesh-font-family);
+}
+
+#mesh-site {
+  display: contents;
+}
+
+#mesh-site,
+#mesh-site *,
+#mesh-site *::before,
+#mesh-site *::after {
+  /* Override old font shorthands without changing size, weight or line height. */
+  font-family: var(--mesh-font-family) !important;
+}

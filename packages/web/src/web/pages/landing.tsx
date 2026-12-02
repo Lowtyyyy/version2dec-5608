@@ -1,5 +1,7 @@
 import { Link } from "wouter";
 import { ArrowUpRight } from "lucide-react";
+import { flushSync } from "react-dom";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "../mesh-landing.css";
 import "../mesh-editorial.css";
 import "../mesh-consolidated.css";
@@ -8,15 +10,7 @@ import "../mesh-photographic.css";
 import "../mesh-urbanist.css";
 import "../mesh-direct-home.css";
 
-function Prologue() {
-  const enter = () => {
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById("mesh-home")?.scrollIntoView({
-      behavior: reduced ? "instant" : "smooth",
-      block: "start",
-    });
-  };
-
+function Prologue({ onEnter }: { onEnter: () => void }) {
   return (
     <div className="mesh-prologue" aria-labelledby="mesh-prologue-question">
       <img
@@ -38,54 +32,165 @@ function Prologue() {
       <button
         className="mesh-prologue-hit"
         type="button"
-        onClick={enter}
-        aria-label="Continue to Own Connect Earn"
+        onClick={onEnter}
+        aria-label="Continue to Origin Process Connection"
       />
     </div>
   );
 }
 
-export function MeshLandingContent() {
+const smooth = (value: number) => {
+  const x = Math.max(0, Math.min(1, value));
+  return x * x * (3 - 2 * x);
+};
+
+function SoftDissolveOpening({ children }: { children: ReactNode }) {
+  const host = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const playback = useRef<number | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [height, setHeight] = useState(0);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame: number | null = null;
+    const update = () => {
+      frame = null;
+      const top = (host.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
+      setProgress(Math.max(0, Math.min(1, (window.scrollY - top) / window.innerHeight)));
+    };
+    const scroll = () => { if (frame === null) frame = requestAnimationFrame(update); };
+    const preference = () => {
+      setReduced(media.matches);
+      if (playback.current !== null) cancelAnimationFrame(playback.current);
+      playback.current = null;
+      update();
+    };
+    const measure = () => { setHeight(stage.current?.getBoundingClientRect().height ?? innerHeight); update(); };
+    const observer = new ResizeObserver(measure);
+    if (stage.current) observer.observe(stage.current);
+    preference();
+    measure();
+    window.addEventListener("scroll", scroll, { passive: true });
+    window.addEventListener("resize", measure);
+    media.addEventListener("change", preference);
+    const cancelPlayback = () => {
+      if (playback.current !== null) cancelAnimationFrame(playback.current);
+      playback.current = null;
+    };
+    window.addEventListener("wheel", cancelPlayback, { passive: true });
+    window.addEventListener("touchstart", cancelPlayback, { passive: true });
+    return () => {
+      observer.disconnect();
+      if (frame !== null) cancelAnimationFrame(frame);
+      cancelPlayback();
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("wheel", cancelPlayback);
+      window.removeEventListener("touchstart", cancelPlayback);
+      media.removeEventListener("change", preference);
+    };
+  }, []);
+
+  const enter = () => {
+    if (playback.current !== null) cancelAnimationFrame(playback.current);
+    const heading = stage.current?.querySelector<HTMLElement>("h1");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      stage.current?.querySelector(".mesh-dissolve-incoming")?.scrollIntoView({ behavior: "instant", block: "start" });
+      heading?.focus({ preventScroll: true });
+      return;
+    }
+    const from = window.scrollY;
+    const top = (host.current?.getBoundingClientRect().top ?? 0) + from;
+    const destination = top + window.innerHeight;
+    let start: number | null = null;
+    const tick = (time: number) => {
+      start ??= time;
+      const elapsed = Math.min(1, (time - start) / 800);
+      window.scrollTo({ top: from + (destination - from) * smooth(elapsed), behavior: "instant" });
+      if (elapsed < 1) playback.current = requestAnimationFrame(tick);
+      else {
+        playback.current = null;
+        // Remove the incoming panel’s inert state before moving focus into it.
+        flushSync(() => setProgress(1));
+        heading?.focus({ preventScroll: true });
+      }
+    };
+    playback.current = requestAnimationFrame(tick);
+  };
+
+  const style = {
+    "--dissolve-p": progress,
+    "--dissolve-blend": smooth((progress - 0.12) / 0.76),
+    "--question-alpha": 1 - smooth(progress / 0.42),
+    "--manifesto-alpha": smooth((progress - 0.44) / 0.46),
+    "--dissolve-height": height ? `${height}px` : "100svh",
+  } as CSSProperties;
+
   return (
-    <main className="mesh-new-landing" id="mesh-home">
+    <div ref={host} className={`mesh-dissolve-opening${reduced ? " mesh-dissolve-reduced" : ""}`} style={style}>
+      <div ref={stage} className="mesh-dissolve-stage">
+        <div className="mesh-dissolve-outgoing" aria-hidden={!reduced && progress === 1} inert={!reduced && progress === 1}>
+          <Prologue onEnter={enter} />
+        </div>
+        <div className="mesh-dissolve-incoming" aria-hidden={!reduced && progress < 1} inert={!reduced && progress < 1}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MeshManifesto() {
+  return (
       <div className="mesh-home-manifesto">
         <img className="mesh-home-background" src="/images/mesh-home-aura.jpg" alt="" />
       <div className="mesh-new-masthead">
-        <span>MESH®</span>
+        <span>MESH<span className="mesh-logo-symbol">®</span></span>
         <span>A NEW HOME FOR HUMAN CREATIVITY</span>
       </div>
       <div className="mesh-new-intro">
-        <h1>
-          OWN
-          <br />
-          CONNECT
-          <br />
-          <span>EARN</span>
-        </h1>
         <div className="mesh-new-manifesto">
           <p className="mesh-new-promise">
-            MESH is the platform to OWN your creativity and CONNECT with the people who value it.
+            In a world where almost anyone can generate creative output, what makes your work worth discovering?
           </p>
-          <h2>
-            AI CAN MAKE ALMOST ANYTHING.
-            <br />
-            THE HUMAN BEHIND IT MAKES THE DIFFERENCE.
-          </h2>
+          <p className="mesh-new-asset-copy">
+            Creativity is more than the output. It's about who imagined it, and how it came to life.
+          </p>
+          <p className="mesh-new-asset-copy">
+            Mesh is a space for creators exploring new forms of expression, with or without AI.
+          </p>
           <p className="mesh-new-human">
-            You are no longer the data. By joining MESH, you reclaim control over your creativity.
+            Bring your identity, work and creative process together, and connect with the people who see value in what you create.
           </p>
         </div>
+        <h1 className="mesh-new-themes" tabIndex={-1}>
+          <span className="mesh-new-theme">ORIGIN</span>
+          <small className="mesh-new-human">Who is behind the work?</small>
+          <span className="mesh-new-theme">PROCESS</span>
+          <small className="mesh-new-human">How did it come to life?</small>
+          <span className="mesh-new-theme">CONNECTION</span>
+          <small className="mesh-new-human">Where can it go next?</small>
+        </h1>
         <div className="mesh-new-invitation">
           <p>
-            We're just getting started. Whether you're here to create or discover creativity, join
-            the movement to put identity, trust and value back in the hands of the people behind
-            the work.
+            We are just getting started. Whether you are here to own your identity or discover
+            creativity, join the movement to put identity, trust and value back in the hands of
+            the people behind the work.
           </p>
           <p>NO FEES &amp; NO CREDIT CARD REQUIRED</p>
           <p>Choose your path below.</p>
         </div>
       </div>
       </div>
+  );
+}
+
+export function MeshLandingContent({ dissolve = false }: { dissolve?: boolean }) {
+  return (
+    <main className="mesh-new-landing" id="mesh-home">
+      {dissolve ? <SoftDissolveOpening><MeshManifesto /></SoftDissolveOpening> : <MeshManifesto />}
       <div className="mesh-new-portals" id="mesh-portals">
         <section id="digital-self">
           <img
@@ -97,15 +202,14 @@ export function MeshLandingContent() {
           <p className="mesh-new-label">FOR CREATORS</p>
           <h2>OWN YOUR DIGITAL SELF.</h2>
           <p>
-            Establish your Identity. Bring all your work together. Define how your work can be
-            licensed. Protect your creation.
-            <br />
-            OWN YOUR IDENTITY &amp; PROTECT YOUR LIKENESS IN THE AGE OF AI.
+            For those who imagine, experiment and create beyond boundaries. Whether working with
+            traditional tools, AI or a combination of both, MESH gives your creative identity and
+            work a place to connect.
           </p>
           <p>
-            Be among the first to join MESH. Together, we are building towards a future where
-            creators have legal and technological tools to defend their identity, protect their
-            work and decide how it's used.
+            Be among the first to join MESH. Together, we are building a future where creators can
+            explain their process and showcase their uniqueness through their way of working,
+            aspirations, and approach.
           </p>
           <Link to="/join" className="mesh-new-cta">
             I’M A CREATOR <ArrowUpRight size={19} />
@@ -141,8 +245,7 @@ export function MeshLandingContent() {
 export default function Landing() {
   return (
     <div className="mesh-direct-home">
-      <Prologue />
-      <MeshLandingContent />
+      <MeshLandingContent dissolve />
     </div>
   );
 }

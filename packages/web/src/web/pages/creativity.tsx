@@ -1,22 +1,10 @@
 import { Link } from "wouter";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ArrowDown } from "lucide-react";
+import { useCreations } from "../queries/creative";
+import { buyerImages } from "../lib/buyer-images";
 import "../creativity.css";
 
-const visuals = [
-  "red",
-  "arch",
-  "orange",
-  "chrome",
-  "poster",
-  "blue",
-  "orange",
-  "arch",
-  "chrome",
-  "red",
-  "blue",
-  "poster",
-];
 const benefits = [
   [
     "01",
@@ -42,7 +30,7 @@ const benefits = [
 const questions = [
   [
     "What can I find on Mesh?",
-    "Discover creative work and the people behind it, across art, design, photography and other disciplines. The current catalogue includes clearly labelled illustrative demo works.",
+    "Discover creative work and the people behind it, across art, design, photography and other disciplines. Each published creation connects to its creator’s Digital Self.",
   ],
   [
     "Is every work human-made?",
@@ -63,6 +51,13 @@ const questions = [
 ];
 
 export default function Creativity() {
+  const catalogue = useCreations();
+  const [seed] = useState(() => Math.floor(Math.random() * 4294967296));
+  const images = useMemo(() => buyerImages(catalogue.data ?? [], seed), [catalogue.data, seed]);
+  const visuals = images.length ? Array.from({ length: 12 }, (_, i) => images[i % images.length]) : [];
+  const showcase = images.length ? [images[12 % images.length], images[13 % images.length]].slice(0, Math.min(2, images.length)) : [];
+  const visualKey = visuals.map((work) => work.id).join(",");
+  const creators = [...new Map(images.map((work) => [work.creator.id, work.creator])).values()];
   const hero = useRef<HTMLElement>(null);
   useEffect(() => {
     const element = hero.current;
@@ -117,23 +112,26 @@ export default function Creativity() {
       motion.removeEventListener("change", preferenceChanged);
       finePointer.removeEventListener("change", preferenceChanged);
     };
-  }, []);
+  }, [visualKey]);
   return (
     <main className="buyer-page">
       <section className="buyer-hero" ref={hero}>
         <div className="buyer-collage" aria-hidden="true">
           {visuals.map((visual, i) => (
             <img
-              key={`${visual}-${i}`}
+              key={`${visual.id}-${i}`}
               className={`buyer-visual buyer-visual-${i}`}
-              src={`/images/${visual}.jpg`}
+              data-creation-id={visual.id}
+              src={visual.url}
               alt=""
+              onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
+              onLoad={(e) => { e.currentTarget.style.removeProperty("visibility"); }}
             />
           ))}
         </div>
         <nav className="buyer-nav" aria-label="Buyer navigation">
           <Link to="/" className="buyer-logo">
-            mesh<span>™</span>
+            mesh<span className="mesh-logo-symbol">™</span>
           </Link>
           <div>
             <a href="#buyer-how">How it works</a>
@@ -145,18 +143,12 @@ export default function Creativity() {
           </Link>
         </nav>
         <div className="buyer-hero-copy">
-          <p className="buyer-kicker">FOR BRANDS. FOR BUSINESSES. FOR THE CURIOUS.</p>
+          <p className="buyer-kicker">For Brands, Businesses and the Curious</p>
           <h1>
-            GET CLOSER
-            <br />
-            TO ORIGINAL
-            <br />
-            CREATIVITY.
+            FIND EVERY FORM OF CREATIVITY FROM EVERY KIND OF CREATOR
           </h1>
           <p>
-            Discover the work. Connect with the human.
-            <br />
-            Find a new direction for your next project.
+            Explore creativity across disciplines, from human-made to AI-assisted work. Discover the people, understand the process, build trusted connections and collaborate with confidence.
           </p>
           <Link to="/explore" className="buyer-text-link">
             EXPLORE THE WORK <ArrowUpRight size={18} />
@@ -164,7 +156,7 @@ export default function Creativity() {
         </div>
         <div className="buyer-hero-bottom">
           <span>ANY TOOL. A HUMAN POINT OF VIEW.</span>
-          <span>ILLUSTRATIVE CREATIVE WORKS</span>
+          <span>{creators.length === 1 ? <Link to={`/creator/${creators[0].id}`}>IMAGES FROM {creators[0].name.toUpperCase()}’S DIGITAL SELF ↗</Link> : images.length ? "IMAGES FROM THE MESH COMMUNITY" : catalogue.isLoading ? "LOADING CREATOR IMAGES…" : catalogue.isError ? "CREATOR IMAGES UNAVAILABLE" : "DISCOVER THE MESH COMMUNITY"}</span>
           <a href="#buyer-intro" aria-label="Discover more">
             <ArrowDown size={22} />
           </a>
@@ -211,16 +203,11 @@ export default function Creativity() {
 
       <section className="buyer-showcase">
         <div className="buyer-showcase-art">
-          <img
-            src="/images/chrome.jpg"
-            alt="Illustrative sculptural chrome artwork"
-            loading="lazy"
-          />
-          <img
-            src="/images/blue.jpg"
-            alt="Illustrative blue architectural composition"
-            loading="lazy"
-          />
+          {showcase.map((work) => <Link key={work.id} to={`/creation/${work.id}`} className="buyer-showcase-work" data-creation-id={work.id}>
+            <img src={work.url} alt={`${work.title} — shared by ${work.creator.name}`} loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} onLoad={(e) => { e.currentTarget.style.removeProperty("visibility"); }} />
+            <span>{work.title} / {work.creator.name} <ArrowUpRight size={14} /></span>
+          </Link>)}
+          {!showcase.length && <p className="buyer-art-status">{catalogue.isLoading ? "Loading creator images…" : catalogue.isError ? "Images couldn’t be loaded. You can still explore the catalogue." : "The next creative connection starts in the catalogue."}</p>}
         </div>
         <div className="buyer-showcase-copy">
           <p className="buyer-kicker">FOLLOW YOUR CURIOSITY</p>
@@ -238,7 +225,7 @@ export default function Creativity() {
           <Link to="/explore" className="buyer-oval">
             OPEN THE CATALOGUE <ArrowUpRight size={19} />
           </Link>
-          <small>Visuals shown are illustrative demo works, not licensing offers.</small>
+          <small>Images shared through their creators’ Digital Self. Display does not grant usage rights; agree permission with the creator.</small>
         </div>
       </section>
 
@@ -310,7 +297,7 @@ export default function Creativity() {
       </section>
       <div className="buyer-footer">
         <Link to="/" className="buyer-logo">
-          mesh™
+          mesh<span className="mesh-logo-symbol">™</span>
         </Link>
         <div>
           <Link to="/">Home</Link>

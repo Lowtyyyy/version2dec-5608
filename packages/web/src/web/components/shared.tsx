@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { ArrowUpRight, ArrowRight, Plus, Menu, X, Check } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Menu, X, Check } from "lucide-react";
 import { useState } from "react";
 import { authClient } from "../lib/auth";
 import type { Work } from "../queries/creative";
@@ -27,7 +27,7 @@ export function Header() {
   return (
     <header>
       <Link to="/" className="logo" aria-label="Mesh home">
-        mesh<span className="logo-star">✳</span>
+        mesh<span className="logo-star mesh-logo-symbol">✳</span>
       </Link>
       <div className="nav-caption">THE HUMAN CREATIVE ECONOMY</div>
       <nav className={open ? "open" : ""}>
@@ -39,7 +39,7 @@ export function Header() {
           Explore
         </Link>
         <Link onClick={() => setOpen(false)} to="/create">
-          Create <Plus size={12} />
+          Create
         </Link>
         <Link onClick={() => setOpen(false)} to="/self">
           My Digital Self
@@ -63,12 +63,12 @@ export function Header() {
     </header>
   );
 }
-export function Footer() {
+export function Footer({ hideTagline = false }: { hideTagline?: boolean }) {
   return (
     <footer>
       <div className="footer-top">
         <Link to="/" className="logo">
-          mesh<span className="logo-star">✳</span>
+          mesh<span className="logo-star mesh-logo-symbol">✳</span>
         </Link>
         <div>
           <Link to="/explore">Explore creations ↗</Link>
@@ -78,7 +78,7 @@ export function Footer() {
       </div>
       <div className="footer-bottom">
         <span>© MESH 2026</span>
-        <span>CREATIVITY IS HUMAN. TOOLS ARE OPTIONAL.</span>
+        {!hideTagline && <span>CREATIVITY IS HUMAN. TOOLS ARE OPTIONAL.</span>}
         <span>AN OPEN BEGINNING.</span>
       </div>
     </footer>

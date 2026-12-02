@@ -1,20 +1,73 @@
-/* Actual homepage: question, then manifesto. No pinned interstitial stages. */
+/* Selected soft dissolve: question directly into manifesto; no interstitials. */
 .mesh-direct-home {
   background: #041625;
   color: #fff9ec;
   font-family: "Mesh Urbanist", Arial, sans-serif;
 }
-.mesh-direct-home > .mesh-prologue {
+.mesh-direct-home .mesh-prologue {
   --prologue-progress: 0;
-  position: relative;
+  position: absolute;
   height: 100svh;
   min-height: 0;
   opacity: 1;
 }
 .mesh-direct-home .mesh-prologue-copy {
-  transform: none;
-  opacity: 1;
+  transform: translateY(calc(var(--dissolve-p) * -7svh));
+  opacity: var(--question-alpha);
 }
 .mesh-direct-home > .mesh-new-landing {
   position: relative;
+}
+.mesh-direct-home .mesh-new-intro h1 {
+  font-size: clamp(34px, 4.6vw, 72px);
+}
+@media (max-width: 800px) {
+  .mesh-direct-home .mesh-new-intro h1 {
+    font-size: clamp(30px, 7.7vw, 61px);
+  }
+}
+.mesh-dissolve-opening {
+  position: relative;
+  height: calc(var(--dissolve-height, 100svh) + 100svh);
+}
+.mesh-dissolve-stage {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  min-height: 100svh;
+}
+.mesh-dissolve-outgoing {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  height: 100svh;
+  opacity: calc(1 - var(--dissolve-blend));
+  pointer-events: none;
+}
+.mesh-dissolve-outgoing .mesh-prologue-hit { pointer-events: auto; }
+.mesh-dissolve-outgoing[inert] .mesh-prologue-hit { pointer-events: none; }
+.mesh-dissolve-incoming { opacity: var(--dissolve-blend); }
+.mesh-direct-home .mesh-dissolve-incoming .mesh-new-intro {
+  opacity: var(--manifesto-alpha);
+  transform: translateY(calc((1 - var(--dissolve-p)) * 4svh));
+}
+.mesh-direct-home .mesh-dissolve-incoming .mesh-new-masthead { opacity: var(--manifesto-alpha); }
+.mesh-direct-home .mesh-dissolve-incoming h1:focus { outline: none; }
+.mesh-dissolve-reduced { height: auto; }
+.mesh-dissolve-reduced .mesh-dissolve-stage { position: relative; }
+.mesh-dissolve-reduced .mesh-dissolve-outgoing { position: relative; opacity: 1; }
+.mesh-dissolve-reduced .mesh-prologue { position: relative; }
+.mesh-dissolve-reduced .mesh-dissolve-incoming,
+.mesh-dissolve-reduced .mesh-dissolve-incoming .mesh-new-intro,
+.mesh-dissolve-reduced .mesh-dissolve-incoming .mesh-new-masthead,
+.mesh-dissolve-reduced .mesh-prologue-copy { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mesh-dissolve-opening { height: auto; }
+  .mesh-dissolve-stage { position: relative; }
+  .mesh-dissolve-outgoing { position: relative; opacity: 1; }
+  .mesh-direct-home .mesh-prologue { position: relative; }
+  .mesh-direct-home .mesh-dissolve-incoming,
+  .mesh-direct-home .mesh-dissolve-incoming .mesh-new-intro,
+  .mesh-direct-home .mesh-dissolve-incoming .mesh-new-masthead,
+  .mesh-direct-home .mesh-prologue-copy { opacity: 1; transform: none; }
 }

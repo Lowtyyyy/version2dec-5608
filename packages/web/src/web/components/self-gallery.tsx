@@ -1,5 +1,5 @@
 /* oxlint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- A labelled carousel region needs focus and pointer/keyboard navigation; every card and transport action is a native button. */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Plus, ArrowUpRight, Pause, Play } from "lucide-react";
 import type { Work } from "../queries/creative";
 import { ArtMedia } from "./shared";
@@ -15,7 +15,40 @@ export function SelfGallery({
   onSelect: (work: Work | null) => void;
   onOpen: (work: Work) => void;
 }) {
-  const count = Math.max(5, works.length + 1);
+  const selectWork = useCallback((index: number) => onSelect(works[index] ?? null), [onSelect, works]);
+  return <SelfRail
+    count={Math.max(5, works.length + 1)}
+    label="Your curved creation gallery"
+    itemName="creation"
+    onSelect={selectWork}
+    onOpen={(index) => { const work = works[index]; if (work) onOpen(work); else onAdd(); }}
+    getCard={(index) => {
+      const work = works[index];
+      return work ? { label: `Open ${work.title}`, content: <>
+        <ArtMedia work={work} />
+        <span className="self-card-caption"><span>{work.title}</span><ArrowUpRight size={15} /></span>
+      </> } : { label: "Add a creation to this slot", className: "self-empty-card", content: <>
+        <span className="self-slot-number">{String(index + 1).padStart(2, "0")} / OPEN SPACE</span>
+        <span className="self-slot-plus"><Plus strokeWidth={1} size={40} /></span>
+        <span className="self-slot-caption">Your next creation<br /><small>ADD YOUR WORK ↗</small></span>
+      </> };
+    }}
+    action={<button className="self-add-text" onClick={onAdd}>ADD A CREATION <Plus size={14} /></button>}
+    allowPlay
+  />;
+}
+
+export function SelfRail({ count, label, itemName, onSelect, onOpen, getCard, action, allowPlay = false, snap = false }: {
+  count: number;
+  label: string;
+  itemName: string;
+  onSelect: (index: number) => void;
+  onOpen?: (index: number) => void;
+  getCard: (index: number) => { label: string; className?: string; content: ReactNode };
+  action?: ReactNode;
+  allowPlay?: boolean;
+  snap?: boolean;
+}) {
   const [phase, setPhase] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -25,14 +58,15 @@ export function SelfGallery({
   const target = useRef(0);
   const velocity = useRef(0);
   const hover = useRef(false);
-  const drag = useRef<{ x: number; last: number; time: number; moved: boolean } | null>(null);
+  const suppressClickUntil = useRef(0);
+  const drag = useRef<{ id: number; x: number; last: number; time: number; moved: boolean } | null>(null);
   const spacing = width < 600 ? 238 : Math.min(350, width * 0.25);
   const center = Math.round(phase);
   const index = ((center % count) + count) % count;
-  const active = works[index] ?? null;
+  const visibleSlots = snap ? Math.min(9, count) : 9;
   useEffect(() => {
-    onSelect(active);
-  }, [active, onSelect]);
+    onSelect(index);
+  }, [index, onSelect]);
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const change = () => setReduced(media.matches);
@@ -54,7 +88,7 @@ export function SelfGallery({
       last = time;
       if (!drag.current) {
         if (playing && !hover.current && !reduced) target.current += 0.0035 * dt;
-        target.current += velocity.current * dt;
+        if (!reduced) target.current += velocity.current * dt;
         velocity.current *= Math.pow(0.92, dt);
         position.current +=
           (target.current - position.current) * (reduced ? 1 : 1 - Math.pow(0.84, dt));
@@ -86,13 +120,13 @@ export function SelfGallery({
     target.current = Math.round(target.current) + direction;
   }
   return (
-    <section className="self-gallery-section" aria-label="Your curved creation gallery">
+    <section className="self-gallery-section" aria-label={label}>
       <div className="self-gallery-orbit" aria-hidden="true" />
       <section
         ref={host}
         className={`self-gallery ${drag.current ? "is-dragging" : ""}`}
         aria-roledescription="carousel"
-        aria-label="Creations. Drag or use arrow keys."
+        aria-label={`${label}. Drag or use arrow keys.`}
         tabIndex={0}
         onMouseEnter={() => {
           hover.current = true;
@@ -107,15 +141,15 @@ export function SelfGallery({
           }
         }}
         onPointerDown={(e) => {
-          if (e.button !== 0) return;
-          drag.current = { x: e.clientX, last: e.clientX, time: performance.now(), moved: false };
+          if (e.button !== 0 || !e.isPrimary) return;
+          drag.current = { id: e.pointerId, x: e.clientX, last: e.clientX, time: performance.now(), moved: false };
           velocity.current = 0;
           target.current = position.current;
         }}
         onPointerMove={(e) => {
           const d = drag.current;
-          if (!d) return;
-          if (Math.abs(e.clientX - d.x) > 6) {
+          if (!d || d.id !== e.pointerId) return;
+          if (!d.moved && Math.abs(e.clientX - d.x) > 6) {
             d.moved = true;
             e.currentTarget.setPointerCapture(e.pointerId);
           }
@@ -132,27 +166,31 @@ export function SelfGallery({
           d.last = e.clientX;
           d.time = now;
         }}
+        onClickCapture={(e) => {
+          if (e.detail > 0 && performance.now() < suppressClickUntil.current) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
         onPointerUp={(e) => {
-          if (drag.current?.moved) {
-            e.currentTarget.releasePointerCapture(e.pointerId);
-            // Avoid a click opening the card after a drag.
-            const stop = (ev: MouseEvent) => {
-              ev.preventDefault();
-              ev.stopPropagation();
-            };
-            e.currentTarget.addEventListener("click", stop, { once: true, capture: true });
+          if (drag.current?.id !== e.pointerId) return;
+          if (drag.current.moved) {
+            if (snap || reduced) { velocity.current = 0; target.current = Math.round(position.current); }
+            suppressClickUntil.current = performance.now() + 250;
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
           }
           drag.current = null;
         }}
         onPointerCancel={() => {
           drag.current = null;
           velocity.current = 0;
+          if (snap) target.current = Math.round(position.current);
         }}
       >
-        {Array.from({ length: 9 }, (_, i) => {
-          const slot = center + i - 4;
+        {Array.from({ length: visibleSlots }, (_, i) => {
+          const slot = center + i - Math.floor(visibleSlots / 2);
           const itemIndex = ((slot % count) + count) % count;
-          const work = works[itemIndex];
+          const card = getCard(itemIndex);
           const distance = slot - phase;
           const absolute = Math.abs(distance);
           const x = distance * spacing;
@@ -162,45 +200,24 @@ export function SelfGallery({
           return (
             <button
               key={slot}
-              className={`self-flow-card ${work ? "" : "self-empty-card"} ${absolute < 0.5 ? "is-focused" : ""}`}
-              tabIndex={absolute < 0.5 ? 0 : -1}
-              aria-label={work ? `Open ${work.title}` : "Add a creation to this slot"}
+              className={`self-flow-card ${card.className ?? ""} ${absolute < 0.5 ? "is-focused" : ""}`}
+              tabIndex={slot === center ? 0 : -1}
+              aria-label={card.label}
+              aria-hidden={absolute > 2.5 || undefined}
+              data-rail-active={slot === center ? "true" : undefined}
               style={{
                 transform: `translate3d(calc(-50% + ${x}px), ${y}px, ${z}px) rotateY(${rotate}deg) rotateZ(${distance * 2.5}deg)`,
                 opacity: Math.max(0, 1 - Math.max(0, absolute - 1) * 0.23),
                 zIndex: 20 - Math.round(absolute * 2),
               }}
               onClick={() => {
-                if (absolute >= 0.5) {
+                if (slot !== center || !onOpen) {
                   velocity.current = 0;
                   target.current = slot;
-                } else if (work) onOpen(work);
-                else onAdd();
+                } else onOpen(itemIndex);
               }}
             >
-              {work ? (
-                <>
-                  <ArtMedia work={work} />
-                  <span className="self-card-caption">
-                    <span>{work.title}</span>
-                    <ArrowUpRight size={15} />
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="self-slot-number">
-                    {String(itemIndex + 1).padStart(2, "0")} / OPEN SPACE
-                  </span>
-                  <span className="self-slot-plus">
-                    <Plus strokeWidth={1} size={40} />
-                  </span>
-                  <span className="self-slot-caption">
-                    Your next creation
-                    <br />
-                    <small>ADD YOUR WORK ↗</small>
-                  </span>
-                </>
-              )}
+              {card.content}
             </button>
           );
         })}
@@ -210,16 +227,16 @@ export function SelfGallery({
           DRAG TO EXPLORE <span> / </span> ARROW KEYS
         </span>
         <div className="self-transport">
-          <button aria-label="Previous creation" onClick={() => step(-1)}>
+          <button aria-label={`Previous ${itemName}`} onClick={() => step(-1)}>
             <ChevronLeft size={18} />
           </button>
           <span aria-live="polite">
             {String(index + 1).padStart(2, "0")} <i>/ {String(count).padStart(2, "0")}</i>
           </span>
-          <button aria-label="Next creation" onClick={() => step(1)}>
+          <button aria-label={`Next ${itemName}`} onClick={() => step(1)}>
             <ChevronRight size={18} />
           </button>
-          {!reduced && (
+          {allowPlay && !reduced && (
             <button
               aria-label={playing ? "Pause gallery" : "Play gallery"}
               aria-pressed={playing}
@@ -229,9 +246,7 @@ export function SelfGallery({
             </button>
           )}
         </div>
-        <button className="self-add-text" onClick={onAdd}>
-          ADD A CREATION <Plus size={14} />
-        </button>
+        {action}
       </div>
     </section>
   );

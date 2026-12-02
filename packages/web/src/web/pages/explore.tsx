@@ -1,20 +1,12 @@
 import { useState } from "react";
-import { Link } from "wouter";
-import { Search, ArrowUpRight, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { useCreations, useCreators } from "../queries/creative";
-import { ArtCard, Loading, Notice, number } from "../components/shared";
-const categories = [
-  "ALL",
-  "ART",
-  "DESIGN",
-  "PHOTOGRAPHY",
-  "MUSIC",
-  "VIDEO",
-  "3D",
-  "AI",
-  "FASHION",
-  "OTHER",
-];
+import { ArtMedia, Loading, Notice, number } from "../components/shared";
+import { ArcCarousel } from "../components/arc-carousel";
+import "../explore.css";
+import { ProfilePhoto, PortfolioLinks } from "../components/profile-presence";
+import { creationCategories } from "../../shared/categories";
+const categories = ["ALL", ...creationCategories];
 export default function Explore() {
   const works = useCreations();
   const creators = useCreators();
@@ -26,23 +18,31 @@ export default function Explore() {
   const [licensable, setLicensable] = useState(false);
   const [region, setRegion] = useState("All locations");
   const [ai, setAi] = useState(false);
+  const [aiGenerated, setAiGenerated] = useState(false);
+  const matchesAi = (type: string) =>
+    (!ai && !aiGenerated) ||
+    (ai && type === "AI-ASSISTED") ||
+    (aiGenerated && type === "AI-GENERATED");
   const rows = works.data?.filter(
     (w) =>
+      !w.demo && !w.hidden && !w.creator.demo &&
       (category === "ALL" ||
         w.category === category ||
         (category === "AI" && w.ai !== "HUMAN-MADE")) &&
       (!licensable || w.commercial) &&
-      (!ai || w.ai !== "HUMAN-MADE") &&
+      matchesAi(w.ai) &&
       `${w.title} ${w.creator.name} ${w.tools} ${w.creator.disciplines}`
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
   const people = creators.data?.filter(
     (p) =>
+      !p.demo &&
       `${p.name} ${p.disciplines} ${p.location}`.toLowerCase().includes(query.toLowerCase()) &&
       (region === "All locations" || p.location.includes(region)) &&
       (!licensable || p.available.toLowerCase().includes("licens")) &&
-      (!ai || works.data?.some((w) => w.profileId === p.id && w.ai !== "HUMAN-MADE")),
+      ((!ai && !aiGenerated) || works.data?.some((w) =>
+        !w.demo && !w.hidden && !w.creator.demo && w.profileId === p.id && matchesAi(w.ai))),
   );
   return (
     <main className="page explore">
@@ -51,13 +51,9 @@ export default function Explore() {
         <span>OPEN TO POSSIBILITY ↗</span>
       </div>
       <div className="explore-heading">
-        <h1>
-          Explore
-          <br />
-          <span className="muted">what’s possible.</span>
-        </h1>
+        <h1>Explore what’s possible.</h1>
         <p>
-          Original ideas. Independent humans.
+          Original ideas made by humans, no matter which tools they use.
           <br />
           Find something that speaks to you.
         </p>
@@ -118,10 +114,6 @@ export default function Explore() {
         </div>
       )}
       <div className="results-bar">
-        <span>
-          {view === "works" ? (rows?.length ?? 0) : (people?.length ?? 0)}{" "}
-          {view === "works" ? "CREATIONS" : "CREATORS"} DISCOVERED
-        </span>
         <div>
           <label>
             <input
@@ -131,6 +123,15 @@ export default function Explore() {
               onChange={(e) => setAi(e.target.checked)}
             />{" "}
             AI-assisted
+          </label>
+          <label>
+            <input
+              aria-label="AI-generated"
+              type="checkbox"
+              checked={aiGenerated}
+              onChange={(e) => setAiGenerated(e.target.checked)}
+            />{" "}
+            AI-generated
           </label>
           <label>
             <input
@@ -149,15 +150,16 @@ export default function Explore() {
         <Notice error>Could not load the collection. Refresh to try again.</Notice>
       ) : view === "works" ? (
         rows?.length ? (
-          <div className="art-grid">
-            {rows.map((w) => (
-              <ArtCard key={w.id} work={w} />
-            ))}
-          </div>
+          <ArcCarousel key={`works-${rows.map((w) => w.id).join(",")}`} label="Explore creations" singular="creation" slides={rows.map((w) => ({
+            id: w.id, title: w.title, subtitle: `${w.creator.name} / ${w.category} / ${w.ai === "HUMAN-MADE" ? "Human-made" : w.ai === "AI-ASSISTED" ? "AI-assisted" : "AI-generated"}`,
+            href: `/creation/${w.id}`, media: <ArtMedia work={w} />,
+          }))} />
         ) : (
           <div className="empty">
             <h2>A new possibility awaits.</h2>
-            <p>No creations match these filters.</p>
+            <p>{works.data?.some((w) => !w.demo && !w.creator.demo)
+              ? "No creations match these filters."
+              : "No published creations yet. Explore the creators, or publish your first work."}</p>
             <button
               className="button"
               onClick={() => {
@@ -165,6 +167,7 @@ export default function Explore() {
                 setCategory("ALL");
                 setLicensable(false);
                 setAi(false);
+                setAiGenerated(false);
               }}
             >
               RESET FILTERS
@@ -172,32 +175,18 @@ export default function Explore() {
           </div>
         )
       ) : people?.length ? (
-        <div className="creator-grid">
-          {people.map((p) => (
-            <Link to={`/creator/${p.id}`} key={p.id} className="creator-card">
-              <div className="creator-thumb">
-                <img
-                  src={works.data?.find((w) => w.profileId === p.id)?.url ?? "/images/arch.jpg"}
-                  alt={`${p.name}'s work`}
-                />
-                <ArrowUpRight />
-              </div>
-              <span className="eyebrow">
-                DIGITAL SELF #{number(p.id)}
-                {p.demo ? " / DEMO" : ""}
-              </span>
-              <h2>{p.name}</h2>
-              <p>{p.disciplines}</p>
-              <span>{p.location}</span>
-            </Link>
-          ))}
-        </div>
+        <ArcCarousel key={`creators-${people.map((p) => p.id).join(",")}`} label="Explore creators" singular="creator" slides={people.map((p) => {
+          const image = works.data?.find((w) => !w.demo && !w.hidden && w.profileId === p.id && w.mediaType.startsWith("image/"));
+          return { id: p.id, title: p.name, subtitle: `${p.disciplines} / ${p.location} / DIGITAL SELF #${number(p.id)}`,
+            href: `/creator/${p.id}`, media: p.avatarUrl ? <ProfilePhoto name={p.name} url={p.avatarUrl} /> : image ? <img src={image.url} alt={`${p.name}'s work`} draggable={false} /> : <div className="creator-placeholder"><span aria-hidden="true">{p.name.trim().split(/\s+/).map((word) => word[0]).slice(0, 2).join("")}</span><p>{works.data?.some((w) => !w.demo && !w.hidden && w.profileId === p.id) ? p.disciplines : "No published work yet."}</p></div>,
+            details: <PortfolioLinks links={p.portfolioLinks} />,
+          };
+        })} />
       ) : (
         <Notice>No creators match these filters.</Notice>
       )}
       <p className="collection-note">
-        Demo profiles are fictional and cannot receive license requests. Join and publish to make
-        this space yours.
+        Join and publish to make this space yours.
       </p>
     </main>
   );

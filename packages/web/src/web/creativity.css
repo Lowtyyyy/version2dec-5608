@@ -1,9 +1,21 @@
 .buyer-page {
   background: #090909;
   color: #f5f3ec;
+  position: relative;
+  isolation: isolate;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   overflow: clip;
   --buyer-lime: #c4ff00;
+}
+.buyer-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #090b0e80, #090b0e99 50%, #090b0ea6),
+    url("/images/mesh-buyer-tactile.jpg") center / cover no-repeat;
 }
 .buyer-page a {
   text-decoration: none;
@@ -190,16 +202,18 @@
 }
 .buyer-hero-copy h1 {
   font-weight: 400;
-  font-size: clamp(72px, 7.7vw, 120px);
+  font-size: clamp(52px, 5.9vw, 92px);
+  max-width: 1100px;
   line-height: 0.96;
   letter-spacing: -0.045em;
-  margin: 0 0 25px;
+  margin: 0 auto 25px;
   text-shadow: 0 1px 20px #0009;
 }
 .buyer-hero-copy > p:not(.buyer-kicker) {
   font-size: 15px;
   line-height: 1.6;
-  margin: 0 0 20px;
+  max-width: 680px;
+  margin: 0 auto 20px;
   text-shadow: 0 1px 8px #000;
 }
 .buyer-text-link {
@@ -223,8 +237,8 @@
   z-index: 3;
 }
 .buyer-intro {
-  background: #e5e4dc;
-  color: #10100f;
+  background: transparent;
+  color: inherit;
   padding: 85px 5vw 65px;
 }
 .buyer-intro h2 {
@@ -235,7 +249,7 @@
   margin: 55px 0;
 }
 .buyer-intro h2 span {
-  color: #f34c1e;
+  color: var(--buyer-lime);
 }
 .buyer-intro-bottom {
   display: grid;
@@ -304,31 +318,34 @@
 .buyer-showcase {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #f45223;
-  color: #161611;
+  background: transparent;
+  color: inherit;
 }
 .buyer-showcase-art {
   min-height: 700px;
   position: relative;
-  background: #282a25;
+  background: transparent;
   overflow: hidden;
 }
-.buyer-showcase-art img:first-child {
+.buyer-showcase-work:first-child {
   position: absolute;
   width: 78%;
   height: 65%;
   top: 0;
   left: 0;
-  object-fit: cover;
 }
-.buyer-showcase-art img:last-child {
+.buyer-showcase-work:nth-child(2) {
   position: absolute;
   width: 65%;
   height: 53%;
   bottom: 0;
   right: 0;
-  object-fit: cover;
 }
+.buyer-showcase-work { display: block; overflow: hidden; background: #282a25; }
+.buyer-showcase-work img { width: 100%; height: 100%; object-fit: cover; }
+.buyer-showcase-work > span { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 28px 16px 14px; background: linear-gradient(transparent, #090909d9); color: #f5f3ec; font-size: 11px; }
+.buyer-showcase-work > span svg { flex-shrink: 0; margin-left: auto; }
+.buyer-art-status { padding: 50px; font-size: 16px; line-height: 1.6; color: #f5f3ec; }
 .buyer-showcase-copy {
   padding: 65px 5vw;
 }
@@ -373,8 +390,8 @@
   margin: 32px 0 18px;
 }
 .buyer-faq {
-  background: #e5e4dc;
-  color: #161611;
+  background: transparent;
+  color: inherit;
   padding: 85px 5vw;
   display: grid;
   grid-template-columns: 1fr 1.6fr;
@@ -416,7 +433,7 @@
   margin: 0 30px 25px 0;
   font-size: 14px;
   line-height: 1.6;
-  color: #595a53;
+  color: #c8c8c1;
 }
 .buyer-final {
   text-align: center;
@@ -484,7 +501,7 @@
     padding-top: 40px;
   }
   .buyer-hero-copy h1 {
-    font-size: clamp(46px, 10.9vw, 84px);
+    font-size: clamp(32px, 9.4vw, 64px);
   }
   .buyer-hero-copy .buyer-kicker {
     font-size: 8px;
